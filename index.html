@@ -1431,4 +1431,48 @@
             const c = document.getElementById('toastContainer');
             const el = document.createElement('div');
             const dotColor = type === 'success' ? 'bg-emerald-500' : type === 'error' ? 'bg-rose-500' : 'bg-blue-500';
-            el.className = 'liquid-modal px-4 py-2.5
+            el.className = 'liquid-modal px-4 py-2.5 rounded-full text-xs font-semibold text-slate-800 flex items-center gap-2.5 shadow-lg pointer-events-auto animate-modal';
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${escapeHtml(msg)}</span>`;
+            c.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                el.style.transition = 'all 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 2800);
+        }
+
+        document.addEventListener('keydown', e => {
+            const tag = document.activeElement?.tagName;
+            if (e.key === 'Escape') {
+                ['taskModal', 'teamModal', 'detailDrawer'].forEach(closeModal);
+                if (state.user) closeModal('authModal');
+            }
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (e.key.toLowerCase() === 'n' && state.user) {
+                e.preventDefault();
+                openTaskModal();
+            } else if (e.key === '/') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        });
+
+        // =========================================================================
+        // INIT
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadCache();
+            renderAll();
+            lucide.createIcons();
+
+            if (!state.user) {
+                openAuthModal(true);
+            }
+
+            fetchAllData(true);
+            setInterval(() => fetchAllData(true), 25000);
+        });
+    </script>
+</body>
+</html>
