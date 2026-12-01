@@ -11,7 +11,6 @@
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
             --glass-bg: rgba(255, 255, 255, 0.56);
             --glass-card: rgba(255, 255, 255, 0.78);
-            --glass-strong: rgba(255, 255, 255, 0.88);
             --glass-border: rgba(255, 255, 255, 0.82);
             --glass-shadow: 0 10px 40px -10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
@@ -29,7 +28,6 @@
             min-height: 100vh;
         }
 
-        /* Luminous Apple Liquid Glass Mesh Backdrop */
         .ambient-canvas {
             position: fixed;
             inset: 0;
@@ -48,30 +46,15 @@
             will-change: transform;
         }
 
-        .orb-1 {
-            width: 520px; height: 520px;
-            background: radial-gradient(circle, rgba(125, 211, 252, 0.55) 0%, rgba(125, 211, 252, 0) 70%);
-            top: -140px; left: -100px;
-        }
-        .orb-2 {
-            width: 480px; height: 480px;
-            background: radial-gradient(circle, rgba(196, 181, 253, 0.45) 0%, rgba(196, 181, 253, 0) 70%);
-            top: 10%; right: -120px;
-            animation-delay: -7s;
-        }
-        .orb-3 {
-            width: 560px; height: 560px;
-            background: radial-gradient(circle, rgba(167, 243, 208, 0.42) 0%, rgba(167, 243, 208, 0) 70%);
-            bottom: -180px; left: 32%;
-            animation-delay: -13s;
-        }
+        .orb-1 { width: 520px; height: 520px; background: radial-gradient(circle, rgba(125, 211, 252, 0.55) 0%, rgba(125, 211, 252, 0) 70%); top: -140px; left: -100px; }
+        .orb-2 { width: 480px; height: 480px; background: radial-gradient(circle, rgba(196, 181, 253, 0.45) 0%, rgba(196, 181, 253, 0) 70%); top: 10%; right: -120px; animation-delay: -7s; }
+        .orb-3 { width: 560px; height: 560px; background: radial-gradient(circle, rgba(167, 243, 208, 0.42) 0%, rgba(167, 243, 208, 0) 70%); bottom: -180px; left: 32%; animation-delay: -13s; }
 
         @keyframes floatOrb {
             0% { transform: translate(0, 0) scale(1); }
             100% { transform: translate(45px, 35px) scale(1.08); }
         }
 
-        /* Liquid Glass Surfaces */
         .liquid-glass {
             background: var(--glass-bg);
             backdrop-filter: blur(28px) saturate(190%);
@@ -101,22 +84,21 @@
             -webkit-backdrop-filter: blur(18px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, 0.92);
             box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03), inset 0 1px 0 #ffffff;
-            transition: transform 0.32s var(--spring), box-shadow 0.32s var(--spring), background-color 0.25s ease, border-color 0.25s ease;
+            transition: transform 0.28s var(--spring), box-shadow 0.28s var(--spring), background-color 0.2s ease, border-color 0.2s ease;
         }
 
         .liquid-card:hover {
-            transform: translateY(-3px) scale(1.008);
-            background: rgba(255, 255, 255, 0.94);
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.95);
             box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
         }
 
-        .liquid-card.dragging {
-            opacity: 0.45;
-            transform: scale(0.97);
-        }
+        .liquid-card.dragging { opacity: 0.4; transform: scale(0.97); }
+        .liquid-card.drop-before { border-top: 2.5px solid #0071E3 !important; }
+        .liquid-card.drop-after { border-bottom: 2.5px solid #0071E3 !important; }
 
         .liquid-modal {
-            background: rgba(255, 255, 255, 0.86);
+            background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(36px) saturate(200%);
             -webkit-backdrop-filter: blur(36px) saturate(200%);
             border: 1px solid rgba(255, 255, 255, 0.95);
@@ -143,13 +125,8 @@
             box-shadow: 0 6px 18px -4px rgba(0, 113, 227, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
             transition: all 0.25s var(--spring);
         }
-        .btn-apple-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 10px 24px -4px rgba(0, 113, 227, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-        }
-        .btn-apple-primary:active {
-            transform: scale(0.97);
-        }
+        .btn-apple-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -4px rgba(0, 113, 227, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+        .btn-apple-primary:active { transform: scale(0.97); }
 
         .btn-glass {
             background: rgba(255, 255, 255, 0.68);
@@ -157,42 +134,19 @@
             box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
             transition: all 0.22s var(--spring);
         }
-        .btn-glass:hover {
-            background: rgba(255, 255, 255, 0.95);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
-        }
-        .btn-glass:active {
-            transform: scale(0.97);
-        }
+        .btn-glass:hover { background: rgba(255, 255, 255, 0.95); transform: translateY(-1px); box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff; }
+        .btn-glass:active { transform: scale(0.97); }
 
-        /* Animations */
-        @keyframes modalIn {
-            from { opacity: 0; transform: scale(0.95) translateY(10px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .animate-modal {
-            animation: modalIn 0.32s var(--spring) forwards;
-        }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .animate-modal { animation: modalIn 0.32s var(--spring) forwards; }
 
-        @keyframes drawerIn {
-            from { opacity: 0; transform: translateX(32px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        .animate-drawer {
-            animation: drawerIn 0.35s var(--spring) forwards;
-        }
+        @keyframes drawerIn { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: translateX(0); } }
+        .animate-drawer { animation: drawerIn 0.35s var(--spring) forwards; }
 
-        @keyframes cardPop {
-            from { opacity: 0; transform: translateY(8px) scale(0.98); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .animate-card {
-            animation: cardPop 0.3s var(--spring) backwards;
-        }
+        @keyframes cardPop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .animate-card { animation: cardPop 0.28s var(--spring) backwards; }
 
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .sub-drop-over { border-top: 2px solid #0071E3 !important; }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -202,21 +156,19 @@
 </head>
 <body class="selection:bg-blue-500/20 selection:text-blue-900">
 
-    <!-- Ambient Liquid Background -->
     <div class="ambient-canvas">
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
         <div class="orb orb-3"></div>
     </div>
 
-    <!-- Toast Notifications -->
     <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2.5 pointer-events-none"></div>
 
-    <!-- Floating Liquid Glass Header -->
+    <!-- Header -->
     <header class="sticky top-4 z-40 px-4 sm:px-6 max-w-[1440px] mx-auto">
         <div class="liquid-glass rounded-[22px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
             
-            <!-- Left: Brand & Team Switcher Pill -->
+            <!-- Left -->
             <div class="flex items-center gap-3">
                 <div class="flex items-center gap-2.5 pr-2">
                     <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-700 text-white flex items-center justify-center shadow-md">
@@ -226,32 +178,29 @@
                         <div class="text-[15px] font-semibold tracking-tight text-slate-900 leading-none">Hergarten</div>
                         <div class="flex items-center gap-1.5 mt-1">
                             <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span id="syncLabel" class="text-[11px] font-medium text-slate-500 leading-none">Synchronisiert</span>
+                            <span id="syncLabel" class="text-[11px] font-medium text-slate-500 leading-none">Bereit</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="h-6 w-px bg-slate-900/10 hidden sm:block"></div>
 
-                <!-- Team Dropdown Pill -->
                 <div class="flex items-center gap-1.5 bg-white/60 border border-white/90 rounded-full pl-3 pr-1.5 py-1 shadow-sm">
                     <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
                     <select id="teamSelect" onchange="switchTeam(this.value)"
-                            class="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer pr-1 max-w-[160px] sm:max-w-[210px] truncate">
-                    </select>
+                            class="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer pr-1 max-w-[150px] sm:max-w-[200px] truncate"></select>
                     <button onclick="openTeamModal()" class="w-6 h-6 rounded-full hover:bg-slate-900/5 flex items-center justify-center text-slate-500 hover:text-slate-900 transition-colors" title="Teams verwalten & beitreten">
                         <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
 
-                <!-- Copy Team Code Chip -->
-                <button onclick="copyActiveTeamCode()" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/50 hover:bg-white/90 border border-white/80 text-[11px] font-medium text-slate-500 hover:text-slate-800 transition-all" title="Team-Einladungscode kopieren">
+                <button onclick="copyActiveTeamCode()" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/50 hover:bg-white/90 border border-white/80 text-[11px] font-medium text-slate-500 hover:text-slate-800 transition-all" title="Team-Einladungscode kopieren">
                     <span id="activeTeamCode" class="font-mono font-semibold text-slate-700">HG-MAIN</span>
                     <i data-lucide="copy" class="w-3 h-3"></i>
                 </button>
             </div>
 
-            <!-- Center: Minimal Search & Filter -->
+            <!-- Center -->
             <div class="flex items-center gap-2 flex-1 max-w-md order-3 md:order-2 w-full md:w-auto">
                 <div class="relative flex-1">
                     <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -264,9 +213,14 @@
                 </button>
             </div>
 
-            <!-- Right: Actions & User Pill -->
+            <!-- Right -->
             <div class="flex items-center gap-2 order-2 md:order-3">
-                <button onclick="fetchAllData(false)" class="btn-glass w-8 h-8 rounded-full flex items-center justify-center text-slate-600" title="Jetzt synchronisieren">
+                <button onclick="openReportDrawer()" class="btn-glass px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 flex items-center gap-1.5" title="Aktivitäts-Report öffnen">
+                    <i data-lucide="activity" class="w-3.5 h-3.5 text-blue-600"></i>
+                    <span class="hidden sm:inline">Report</span>
+                </button>
+
+                <button onclick="fetchAllData(false)" class="btn-glass w-8 h-8 rounded-full flex items-center justify-center text-slate-600" title="Manuell synchronisieren">
                     <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5"></i>
                 </button>
 
@@ -290,30 +244,19 @@
     <!-- Main Workspace -->
     <main class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 pt-8 pb-16">
         
-        <!-- Calm Workspace Header & Progress Strip -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 px-1">
             <div>
                 <h1 id="workspaceTitle" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Hergarten Hauptteam</h1>
-                <p id="workspaceSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Übersicht aller aktiven Aufgaben im Team</p>
+                <p id="workspaceSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Zuletzt bearbeitete Aufgaben stehen automatisch oben</p>
             </div>
 
-            <!-- Minimal Progress Pill -->
             <div class="liquid-glass rounded-2xl px-4 py-2.5 flex items-center gap-5 self-start sm:self-auto">
                 <div class="flex items-center gap-4 text-xs">
-                    <div>
-                        <span class="text-slate-400 font-medium">Gesamt</span>
-                        <span id="statTotal" class="ml-1.5 font-bold text-slate-800 tabular-nums">0</span>
-                    </div>
+                    <div><span class="text-slate-400 font-medium">Gesamt</span><span id="statTotal" class="ml-1.5 font-bold text-slate-800 tabular-nums">0</span></div>
                     <div class="h-3.5 w-px bg-slate-900/10"></div>
-                    <div>
-                        <span class="text-slate-400 font-medium">Aktiv</span>
-                        <span id="statActive" class="ml-1.5 font-bold text-blue-600 tabular-nums">0</span>
-                    </div>
+                    <div><span class="text-slate-400 font-medium">Aktiv</span><span id="statActive" class="ml-1.5 font-bold text-blue-600 tabular-nums">0</span></div>
                     <div class="h-3.5 w-px bg-slate-900/10"></div>
-                    <div>
-                        <span class="text-slate-400 font-medium">Erledigt</span>
-                        <span id="statDone" class="ml-1.5 font-bold text-emerald-600 tabular-nums">0</span>
-                    </div>
+                    <div><span class="text-slate-400 font-medium">Erledigt</span><span id="statDone" class="ml-1.5 font-bold text-emerald-600 tabular-nums">0</span></div>
                 </div>
                 <div class="hidden sm:flex items-center gap-2">
                     <div class="w-24 h-1.5 bg-slate-900/10 rounded-full overflow-hidden">
@@ -327,9 +270,9 @@
         <!-- 4-Column Kanban Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-start">
             
-            <!-- Column: Offen -->
+            <!-- Offen -->
             <section class="liquid-column rounded-[24px] p-3.5 flex flex-col" data-status="neu"
-                     ondragover="onDragOver(event)" ondragenter="onDragEnter(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'neu')">
+                     ondragover="onColDragOver(event)" ondragenter="onColDragEnter(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, 'neu')">
                 <div class="flex items-center justify-between px-1.5 pb-3 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-slate-400 ring-4 ring-slate-400/15"></span>
@@ -337,15 +280,16 @@
                     </div>
                     <span id="count-neu" class="text-[11px] font-semibold text-slate-500 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-neu" class="space-y-3 min-h-[340px]"></div>
+                <div id="col-neu" class="space-y-3 min-h-[260px]"></div>
+                <div id="collapse-neu" class="mt-2.5 hidden"></div>
                 <button onclick="openQuickAdd('neu')" class="mt-3 w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center justify-center gap-1.5">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i> Schnell hinzufügen
                 </button>
             </section>
 
-            <!-- Column: In Arbeit -->
+            <!-- In Arbeit -->
             <section class="liquid-column rounded-[24px] p-3.5 flex flex-col" data-status="arbeit"
-                     ondragover="onDragOver(event)" ondragenter="onDragEnter(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'arbeit')">
+                     ondragover="onColDragOver(event)" ondragenter="onColDragEnter(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, 'arbeit')">
                 <div class="flex items-center justify-between px-1.5 pb-3 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-blue-500 ring-4 ring-blue-500/15"></span>
@@ -353,15 +297,16 @@
                     </div>
                     <span id="count-arbeit" class="text-[11px] font-semibold text-blue-600 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-arbeit" class="space-y-3 min-h-[340px]"></div>
+                <div id="col-arbeit" class="space-y-3 min-h-[260px]"></div>
+                <div id="collapse-arbeit" class="mt-2.5 hidden"></div>
                 <button onclick="openQuickAdd('arbeit')" class="mt-3 w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center justify-center gap-1.5">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i> Schnell hinzufügen
                 </button>
             </section>
 
-            <!-- Column: Prüfung -->
+            <!-- Zur Prüfung -->
             <section class="liquid-column rounded-[24px] p-3.5 flex flex-col" data-status="test"
-                     ondragover="onDragOver(event)" ondragenter="onDragEnter(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'test')">
+                     ondragover="onColDragOver(event)" ondragenter="onColDragEnter(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, 'test')">
                 <div class="flex items-center justify-between px-1.5 pb-3 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/15"></span>
@@ -369,15 +314,16 @@
                     </div>
                     <span id="count-test" class="text-[11px] font-semibold text-amber-600 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-test" class="space-y-3 min-h-[340px]"></div>
+                <div id="col-test" class="space-y-3 min-h-[260px]"></div>
+                <div id="collapse-test" class="mt-2.5 hidden"></div>
                 <button onclick="openQuickAdd('test')" class="mt-3 w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center justify-center gap-1.5">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i> Schnell hinzufügen
                 </button>
             </section>
 
-            <!-- Column: Erledigt -->
+            <!-- Erledigt -->
             <section class="liquid-column rounded-[24px] p-3.5 flex flex-col" data-status="fertig"
-                     ondragover="onDragOver(event)" ondragenter="onDragEnter(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'fertig')">
+                     ondragover="onColDragOver(event)" ondragenter="onColDragEnter(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, 'fertig')">
                 <div class="flex items-center justify-between px-1.5 pb-3 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15"></span>
@@ -385,7 +331,8 @@
                     </div>
                     <span id="count-fertig" class="text-[11px] font-semibold text-emerald-600 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-fertig" class="space-y-3 min-h-[340px]"></div>
+                <div id="col-fertig" class="space-y-3 min-h-[260px]"></div>
+                <div id="collapse-fertig" class="mt-2.5 hidden"></div>
                 <button onclick="openQuickAdd('fertig')" class="mt-3 w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center justify-center gap-1.5">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i> Schnell hinzufügen
                 </button>
@@ -394,7 +341,7 @@
         </div>
     </main>
 
-    <!-- ==================== MODAL: AUTH / USER ==================== -->
+    <!-- ==================== MODAL: AUTH ==================== -->
     <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/20 backdrop-blur-md">
         <div class="liquid-modal animate-modal rounded-[28px] p-7 w-full max-w-md space-y-5">
             <div class="flex items-start justify-between">
@@ -405,7 +352,7 @@
                     <h2 class="text-xl font-bold tracking-tight text-slate-900">Willkommen im Teamboard</h2>
                     <p class="text-xs text-slate-500 mt-1">Melde dich an oder erstelle automatisch ein neues Profil.</p>
                 </div>
-                <button id="closeAuthBtn" onclick="closeModal('authModal')" class="hidden p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800 transition-colors">
+                <button id="closeAuthBtn" onclick="closeModal('authModal')" class="hidden p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -413,21 +360,15 @@
             <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Vollständiger Name</label>
-                    <input type="text" id="authName" required placeholder="z. B. Dominik Fabianski"
-                           class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
+                    <input type="text" id="authName" required placeholder="z. B. Dominik Fabianski" class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
                 </div>
-
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Passwort / PIN</label>
                     <div class="relative">
-                        <input type="password" id="authPassword" required placeholder="Persönliches Passwort"
-                               class="w-full pl-4 pr-10 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
-                        <button type="button" onclick="togglePass()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
+                        <input type="password" id="authPassword" required placeholder="Persönliches Passwort" class="w-full pl-4 pr-10 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
+                        <button type="button" onclick="togglePass()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"><i data-lucide="eye" class="w-4 h-4"></i></button>
                     </div>
                 </div>
-
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Abteilung / Rolle</label>
                     <select id="authRole" onchange="toggleCustomRole(this.value)" class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
@@ -440,20 +381,14 @@
                         <option value="Individuell">Individuell...</option>
                     </select>
                 </div>
-
                 <div id="customRoleWrap" class="hidden">
-                    <input type="text" id="authCustomRole" placeholder="Eigene Rolle eingeben"
-                           class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
+                    <input type="text" id="authCustomRole" placeholder="Eigene Rolle eingeben" class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
                 </div>
-
                 <div class="pt-2 space-y-2.5">
                     <button type="submit" id="authSubmitBtn" class="btn-apple-primary w-full py-3 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2">
-                        <span>Anmelden / Registrieren</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        <span>Anmelden / Registrieren</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
-                    <button type="button" id="logoutBtn" onclick="logoutUser()" class="hidden w-full py-2.5 rounded-2xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
-                        Abmelden & Sitzung sperren
-                    </button>
+                    <button type="button" id="logoutBtn" onclick="logoutUser()" class="hidden w-full py-2.5 rounded-2xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">Abmelden & Sitzung sperren</button>
                 </div>
             </form>
         </div>
@@ -467,12 +402,8 @@
                     <h2 class="text-lg font-bold tracking-tight text-slate-900">Teams & Workspaces</h2>
                     <p class="text-xs text-slate-500">Erstelle eigene Teams oder tritt per Einladungscode bei.</p>
                 </div>
-                <button onclick="closeModal('teamModal')" class="p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+                <button onclick="closeModal('teamModal')" class="p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-
-            <!-- Join & Create Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="p-3.5 rounded-2xl bg-white/60 border border-white space-y-2">
                     <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mit Code beitreten</label>
@@ -489,8 +420,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Team List -->
             <div class="space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">Meine Teams</div>
                 <div id="teamListContainer" class="space-y-2"></div>
@@ -503,9 +432,7 @@
         <div class="liquid-modal animate-modal rounded-[28px] p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-5">
                 <h2 id="taskModalTitle" class="text-lg font-bold tracking-tight text-slate-900">Neue Aufgabe</h2>
-                <button onclick="closeModal('taskModal')" class="p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+                <button onclick="closeModal('taskModal')" class="p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
 
             <form id="taskForm" onsubmit="saveTaskForm(event)" class="space-y-4">
@@ -514,27 +441,22 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Titel *</label>
-                    <input type="text" id="taskTitle" required placeholder="Was soll erledigt werden?"
-                           class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
+                    <input type="text" id="taskTitle" required placeholder="Was soll erledigt werden?" class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Beschreibung</label>
-                    <textarea id="taskDesc" rows="3" placeholder="Details, Kontext oder Links..."
-                              class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input resize-none"></textarea>
+                    <textarea id="taskDesc" rows="3" placeholder="Details, Kontext oder Links..." class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input resize-none"></textarea>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Verantwortlich</label>
-                        <input type="text" id="taskAssignee" list="userSuggestions" placeholder="Name"
-                               class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
-                        <datalist id="userSuggestions"></datalist>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Zuweisen an (Teammitglied)</label>
+                        <select id="taskAssigneeSelect" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">Fälligkeit</label>
-                        <input type="date" id="taskDeadline"
-                               class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
+                        <input type="date" id="taskDeadline" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
                     </div>
                 </div>
 
@@ -567,11 +489,10 @@
         </div>
     </div>
 
-    <!-- ==================== SLIDE-OVER DRAWER: TASK DETAIL ==================== -->
+    <!-- ==================== DRAWER: TASK DETAIL ==================== -->
     <div id="detailDrawer" class="fixed inset-0 z-50 hidden flex justify-end bg-slate-900/15 backdrop-blur-sm" onclick="if(event.target===this) closeModal('detailDrawer')">
         <div class="liquid-modal animate-drawer w-full max-w-lg h-full p-6 sm:p-7 overflow-y-auto flex flex-col justify-between rounded-l-[32px]">
             <div class="space-y-6">
-                <!-- Header -->
                 <div class="flex items-start justify-between gap-4">
                     <div class="space-y-2">
                         <div class="flex items-center gap-2 flex-wrap">
@@ -587,20 +508,19 @@
                         </div>
                         <h2 id="detailTitle" class="text-xl font-bold tracking-tight text-slate-900 leading-snug"></h2>
                     </div>
-                    <button onclick="closeModal('detailDrawer')" class="p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800 shrink-0">
-                        <i data-lucide="x" class="w-5 h-5"></i>
-                    </button>
+                    <button onclick="closeModal('detailDrawer')" class="p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
                 </div>
 
                 <!-- Meta Grid -->
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="p-3.5 rounded-2xl bg-white/65 border border-white">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Verantwortlich</div>
-                        <div id="detailAssignee" class="text-xs font-semibold text-slate-800 flex items-center gap-1.5"></div>
+                    <div class="p-3 rounded-2xl bg-white/65 border border-white">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Zugewiesen an</div>
+                        <select id="detailAssigneeSelect" onchange="changeDetailAssignee(this.value)"
+                                class="w-full bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer"></select>
                     </div>
-                    <div class="p-3.5 rounded-2xl bg-white/65 border border-white">
+                    <div class="p-3 rounded-2xl bg-white/65 border border-white">
                         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Fälligkeit</div>
-                        <div id="detailDeadline" class="text-xs font-semibold text-slate-800"></div>
+                        <div id="detailDeadline" class="text-xs font-semibold text-slate-800 pt-0.5"></div>
                     </div>
                 </div>
 
@@ -613,13 +533,12 @@
                 <!-- Checklist -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Teilschritte</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Teilschritte (ziehen zum Sortieren)</span>
                         <span id="detailSubStats" class="text-[11px] font-semibold text-blue-600 tabular-nums">0/0</span>
                     </div>
                     <div id="detailSubList" class="space-y-2 mb-2.5"></div>
                     <div class="flex gap-2">
-                        <input type="text" id="newSubInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtask();}" placeholder="Neuen Teilschritt hinzufügen..."
-                               class="flex-1 px-3.5 py-2 rounded-xl text-xs liquid-input">
+                        <input type="text" id="newSubInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtask();}" placeholder="Neuen Teilschritt hinzufügen..." class="flex-1 px-3.5 py-2 rounded-xl text-xs liquid-input">
                         <button onclick="addSubtask()" class="btn-glass px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700">+</button>
                     </div>
                 </div>
@@ -627,16 +546,14 @@
                 <!-- Comments -->
                 <div>
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Team-Notizen</div>
-                    <div id="detailComments" class="space-y-2.5 max-h-52 overflow-y-auto mb-2.5 pr-1"></div>
+                    <div id="detailComments" class="space-y-2.5 max-h-56 overflow-y-auto mb-2.5 pr-1"></div>
                     <div class="flex gap-2">
-                        <input type="text" id="newCommentInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addComment();}" placeholder="Kommentar schreiben..."
-                               class="flex-1 px-3.5 py-2 rounded-xl text-xs liquid-input">
+                        <input type="text" id="newCommentInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addComment();}" placeholder="Kommentar schreiben..." class="flex-1 px-3.5 py-2 rounded-xl text-xs liquid-input">
                         <button onclick="addComment()" class="btn-apple-primary px-4 py-2 rounded-xl text-xs font-semibold">Senden</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Footer Actions -->
             <div class="flex items-center justify-between pt-6 mt-6 border-t border-slate-900/10">
                 <button onclick="deleteCurrentTask()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors flex items-center gap-1.5">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Löschen
@@ -648,28 +565,51 @@
         </div>
     </div>
 
-    <script>
-        // =========================================================================
-        // CONFIGURATION
-        // =========================================================================
-        const API_URL = 'https://script.google.com/macros/s/AKfycbzCkBAVMjgoHdcd06rzea_aryh7-HcNPpSTSXH08HSLcCQgr0Neru3qr4ee0oC6AQrL/exec';
+    <!-- ==================== DRAWER: ACTIVITY REPORT ==================== -->
+    <div id="reportDrawer" class="fixed inset-0 z-50 hidden flex justify-end bg-slate-900/15 backdrop-blur-sm" onclick="if(event.target===this) closeModal('reportDrawer')">
+        <div class="liquid-modal animate-drawer w-full max-w-md h-full p-6 sm:p-7 overflow-y-auto rounded-l-[32px] space-y-5">
+            <div class="flex items-start justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="activity" class="w-5 h-5 text-blue-600"></i>
+                        <h2 class="text-lg font-bold tracking-tight text-slate-900">Aktivitäts-Report</h2>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">Alle letzten Änderungen im aktuellen Team</p>
+                </div>
+                <button onclick="closeModal('reportDrawer')" class="p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="reportList" class="space-y-2.5"></div>
+        </div>
+    </div>
 
-        // =========================================================================
-        // STATE
-        // =========================================================================
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycbzCkBAVMjgoHdcd06rzea_aryh7-HcNPpSTSXH08HSLcCQgr0Neru3qr4ee0oC6AQrL/exec';
+        const COLUMN_COLLAPSE_LIMIT = 4;
+
         let state = {
             user: null,
             tasks: [],
             teams: [{ id: 'team-main', name: 'Hergarten Hauptteam', code: 'HG-MAIN', beschreibung: 'Zentrales Unternehmens-Board' }],
             users: [],
+            activities: [],
             activeTeamId: 'team-main',
             onlyMyTasks: false,
+            expandedCols: { neu: false, arbeit: false, test: false, fertig: false },
             draggedTaskId: null,
-            detailTaskId: null
+            draggedSubIdx: null,
+            detailTaskId: null,
+            // Sync-Protection State
+            pendingWrites: 0,
+            lastMutationAt: 0,
+            syncGeneration: 0,
+            lastDataSignature: '',
+            shouldAnimateCards: true
         };
 
+        let writeChain = Promise.resolve();
+
         // =========================================================================
-        // HELPERS: HASHING, STORAGE, API
+        // HELPERS & RACE-CONDITION-FREE SYNC ENGINE
         // =========================================================================
         async function hashPassword(str) {
             if (window.crypto && crypto.subtle) {
@@ -677,20 +617,20 @@
                 return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
             }
             let hash = 0;
-            for (let i = 0; i < str.length; i++) {
-                hash = ((hash << 5) - hash) + str.charCodeAt(i);
-                hash |= 0;
-            }
+            for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash |= 0; }
             return 'fb_' + Math.abs(hash).toString(16);
+        }
+
+        function computeSignature(tasks, teams, users, activities) {
+            return JSON.stringify({ tasks, teams, users, activities });
         }
 
         function saveCache() {
             try {
+                state.lastDataSignature = computeSignature(state.tasks, state.teams, state.users, state.activities);
                 localStorage.setItem('hg_v3_cache', JSON.stringify({
-                    tasks: state.tasks,
-                    teams: state.teams,
-                    users: state.users,
-                    activeTeamId: state.activeTeamId
+                    tasks: state.tasks, teams: state.teams, users: state.users,
+                    activities: state.activities.slice(0, 100), activeTeamId: state.activeTeamId
                 }));
                 if (state.user) localStorage.setItem('hg_v3_user', JSON.stringify(state.user));
             } catch (e) {}
@@ -702,26 +642,45 @@
                 if (u) state.user = JSON.parse(u);
                 const c = localStorage.getItem('hg_v3_cache');
                 if (c) {
-                    const parsed = JSON.parse(c);
-                    if (parsed.tasks) state.tasks = parsed.tasks;
-                    if (parsed.teams && parsed.teams.length) state.teams = parsed.teams;
-                    if (parsed.users) state.users = parsed.users;
-                    if (parsed.activeTeamId) state.activeTeamId = parsed.activeTeamId;
+                    const p = JSON.parse(c);
+                    if (p.tasks) state.tasks = p.tasks;
+                    if (p.teams && p.teams.length) state.teams = p.teams;
+                    if (p.users) state.users = p.users;
+                    if (p.activities) state.activities = p.activities;
+                    if (p.activeTeamId) state.activeTeamId = p.activeTeamId;
+                    state.lastDataSignature = computeSignature(state.tasks, state.teams, state.users, state.activities);
                 }
             } catch (e) {}
+        }
+
+        function logActivityLocal(aktion, ziel) {
+            const entry = {
+                id: 'act_' + Date.now(),
+                teamId: state.activeTeamId,
+                user: state.user?.name || 'System',
+                aktion,
+                ziel,
+                time: new Date().toISOString()
+            };
+            state.activities.unshift(entry);
+            if (state.activities.length > 100) state.activities.pop();
+            return { user: entry.user, aktion, ziel };
         }
 
         function setSyncStatus(mode) {
             const dot = document.getElementById('syncDot');
             const label = document.getElementById('syncLabel');
             const icon = document.getElementById('syncIcon');
-            if (mode === 'syncing') {
+            if (mode === 'saving') {
                 dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse';
-                label.textContent = 'Synchronisiert...';
+                label.textContent = 'Speichert...';
+            } else if (mode === 'syncing') {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse';
+                label.textContent = 'Aktualisiert...';
                 icon.classList.add('animate-spin');
             } else if (mode === 'online') {
                 dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-                label.textContent = 'Live verbunden';
+                label.textContent = 'Gespeichert';
                 icon.classList.remove('animate-spin');
             } else {
                 dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
@@ -730,35 +689,75 @@
             }
         }
 
-        async function apiPost(payload) {
-            setSyncStatus('syncing');
-            try {
-                const res = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload),
-                    redirect: 'follow'
-                });
-                const data = await res.json();
-                setSyncStatus('online');
-                return data;
-            } catch (err) {
-                console.warn('API Post Fehler:', err);
-                setSyncStatus('offline');
-                return { status: 'offline' };
-            }
+        // Alle Schreibvorgänge laufen geordnet in einer Queue und sperren das Hintergrund-Polling
+        function apiPost(payload) {
+            state.pendingWrites++;
+            state.lastMutationAt = Date.now();
+            state.syncGeneration++;
+            setSyncStatus('saving');
+
+            const taskPromise = writeChain.then(async () => {
+                try {
+                    const res = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload),
+                        redirect: 'follow'
+                    });
+                    const data = await res.json();
+                    state.lastMutationAt = Date.now();
+                    return data;
+                } catch (err) {
+                    console.warn('API Post Fehler:', err);
+                    return { status: 'offline' };
+                } finally {
+                    state.pendingWrites = Math.max(0, state.pendingWrites - 1);
+                    if (state.pendingWrites === 0) {
+                        setSyncStatus('online');
+                    }
+                }
+            });
+
+            writeChain = taskPromise.catch(() => {});
+            return taskPromise;
         }
 
         async function fetchAllData(silent = false) {
-            setSyncStatus('syncing');
+            // Im Hintergrund nie abrufen, wenn Tab unsichtbar ist, gerade geschrieben wird
+            // oder in den letzten 6 Sekunden lokal etwas geändert wurde
+            if (silent) {
+                if (document.hidden) return;
+                if (state.pendingWrites > 0) return;
+                if (Date.now() - state.lastMutationAt < 6000) return;
+            }
+
+            const startGen = state.syncGeneration;
+            if (!silent) setSyncStatus('syncing');
+
             try {
                 const res = await fetch(`${API_URL}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
                 const data = await res.json();
+
+                // Veraltete GET-Antwort verwerfen, falls währenddessen lokal gearbeitet wurde
+                if (state.pendingWrites > 0 || state.syncGeneration !== startGen) {
+                    return;
+                }
+
                 if (data.status === 'ok') {
-                    if (Array.isArray(data.tasks)) state.tasks = data.tasks;
-                    if (Array.isArray(data.teams) && data.teams.length) state.teams = data.teams;
-                    if (Array.isArray(data.users)) {
-                        state.users = data.users;
+                    const newTasks = Array.isArray(data.tasks) ? data.tasks : state.tasks;
+                    const newTeams = (Array.isArray(data.teams) && data.teams.length) ? data.teams : state.teams;
+                    const newActivities = Array.isArray(data.activities) ? data.activities : state.activities;
+                    const newUsers = Array.isArray(data.users) ? data.users : state.users;
+
+                    const newSig = computeSignature(newTasks, newTeams, newUsers, newActivities);
+                    const hasChanged = newSig !== state.lastDataSignature;
+
+                    if (hasChanged) {
+                        state.tasks = newTasks;
+                        state.teams = newTeams;
+                        state.activities = newActivities;
+                        state.users = newUsers;
+
                         if (state.user) {
                             const remoteUser = state.users.find(u => u.id === state.user.id || u.name.toLowerCase() === state.user.name.toLowerCase());
                             if (remoteUser) {
@@ -766,25 +765,47 @@
                                 state.user.id = remoteUser.id;
                             }
                         }
+
+                        const myIds = state.user?.joinedTeams || ['team-main'];
+                        if (!myIds.includes(state.activeTeamId) || !state.teams.some(t => t.id === state.activeTeamId)) {
+                            state.activeTeamId = myIds[0] || 'team-main';
+                        }
+
+                        saveCache();
+                        // Bei Hintergrund-Updates keine erneute Einblend-Animation der Karten auslösen
+                        state.shouldAnimateCards = !silent;
+                        renderAll();
+                        if (state.detailTaskId) renderDetailDrawer();
                     }
-                    const myIds = state.user?.joinedTeams || ['team-main'];
-                    if (!myIds.includes(state.activeTeamId) || !state.teams.some(t => t.id === state.activeTeamId)) {
-                        state.activeTeamId = myIds[0] || 'team-main';
-                    }
-                    saveCache();
-                    renderAll();
+
                     setSyncStatus('online');
-                    if (!silent) showToast('Daten mit Google Sheets synchronisiert', 'success');
+                    if (!silent) showToast('Daten sind auf dem neuesten Stand', 'success');
                 }
             } catch (err) {
                 console.warn('Fetch Fehler:', err);
-                setSyncStatus('offline');
-                if (!silent) showToast('Verbindung fehlgeschlagen – Offline-Cache aktiv', 'error');
+                if (!silent) {
+                    setSyncStatus('offline');
+                    showToast('Verbindung fehlgeschlagen – Offline-Cache aktiv', 'error');
+                }
             }
         }
 
+        function getRegisteredTeamMembers() {
+            const map = new Map();
+            state.users.forEach(u => {
+                const joined = Array.isArray(u.joinedTeams) ? u.joinedTeams : ['team-main'];
+                if (joined.includes(state.activeTeamId) && u.name) {
+                    map.set(u.name.toLowerCase(), u);
+                }
+            });
+            if (state.user?.name && !map.has(state.user.name.toLowerCase())) {
+                map.set(state.user.name.toLowerCase(), state.user);
+            }
+            return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+        }
+
         // =========================================================================
-        // AUTHENTICATION
+        // AUTH
         // =========================================================================
         function openAuthModal(forced = false) {
             const closeBtn = document.getElementById('closeAuthBtn');
@@ -817,17 +838,13 @@
             const name = document.getElementById('authName').value.trim();
             const pass = document.getElementById('authPassword').value;
             let role = document.getElementById('authRole').value;
-            if (role === 'Individuell') {
-                role = document.getElementById('authCustomRole').value.trim() || 'Teammitglied';
-            }
+            if (role === 'Individuell') role = document.getElementById('authCustomRole').value.trim() || 'Teammitglied';
             if (!name || !pass) return;
 
             btn.disabled = true;
             btn.innerHTML = '<span>Prüfe...</span>';
-
             const passwordHash = await hashPassword(pass);
             const res = await apiPost({ action: 'authUser', name, role, passwordHash });
-
             btn.disabled = false;
             btn.innerHTML = '<span>Anmelden / Registrieren</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
             lucide.createIcons();
@@ -835,11 +852,12 @@
             if (res.status === 'ok') {
                 state.user = res.user;
                 state.activeTeamId = (res.user.joinedTeams && res.user.joinedTeams[0]) || 'team-main';
+                state.shouldAnimateCards = true;
                 saveCache();
                 closeModal('authModal');
                 renderAll();
                 showToast(res.mode === 'register' ? `Profil "${res.user.name}" erstellt` : `Willkommen zurück, ${res.user.name}`, 'success');
-                fetchAllData(true);
+                fetchAllData(false);
             } else if (res.status === 'offline') {
                 state.user = { id: 'usr_local_' + Date.now(), name, role, joinedTeams: ['team-main'] };
                 state.activeTeamId = 'team-main';
@@ -862,7 +880,7 @@
         }
 
         // =========================================================================
-        // TEAMS (NUR EIGENE TEAMS SICHTBAR, BEITRITT NUR PER CODE)
+        // TEAMS
         // =========================================================================
         function switchTeam(teamId) {
             const myIds = state.user?.joinedTeams || ['team-main'];
@@ -872,6 +890,8 @@
                 return;
             }
             state.activeTeamId = teamId;
+            state.expandedCols = { neu: false, arbeit: false, test: false, fertig: false };
+            state.shouldAnimateCards = true;
             saveCache();
             renderAll();
         }
@@ -897,7 +917,6 @@
             list.innerHTML = myTeams.map(t => {
                 const isActive = t.id === state.activeTeamId;
                 const count = state.tasks.filter(x => x.teamId === t.id).length;
-
                 return `
                     <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/75 border ${isActive ? 'border-blue-400/60 shadow-sm' : 'border-white'}">
                         <div>
@@ -923,52 +942,32 @@
             if (!name) return;
 
             const code = 'HG-' + Math.floor(1000 + Math.random() * 9000);
-            const newTeam = {
-                id: 'team_' + Date.now(),
-                name,
-                code,
-                beschreibung: 'Team-Workspace',
-                createdBy: state.user?.name || 'System',
-                createdAt: new Date().toISOString()
-            };
-
+            const newTeam = { id: 'team_' + Date.now(), name, code, beschreibung: 'Team-Workspace', createdBy: state.user?.name || 'System', createdAt: new Date().toISOString() };
             state.teams.push(newTeam);
             state.activeTeamId = newTeam.id;
-            if (state.user) {
-                if (!state.user.joinedTeams.includes(newTeam.id)) state.user.joinedTeams.push(newTeam.id);
-            }
+            if (state.user && !state.user.joinedTeams.includes(newTeam.id)) state.user.joinedTeams.push(newTeam.id);
             input.value = '';
+            state.shouldAnimateCards = true;
             saveCache();
             renderAll();
             renderTeamModalList();
             showToast(`Team "${name}" erstellt (${code})`, 'success');
-
-            await apiPost({
-                action: 'createTeam',
-                team: newTeam,
-                userId: state.user?.id,
-                joinedTeams: state.user?.joinedTeams
-            });
+            await apiPost({ action: 'createTeam', team: newTeam, userId: state.user?.id, joinedTeams: state.user?.joinedTeams });
         }
 
         async function joinTeamByCode() {
             const input = document.getElementById('joinCodeInput');
             const code = input.value.trim().toUpperCase();
             if (!code) return;
-
             const team = state.teams.find(t => (t.code || '').toUpperCase() === code);
-            if (!team) {
-                showToast(`Kein Team mit Code "${code}" gefunden`, 'error');
-                return;
-            }
-
+            if (!team) { showToast(`Kein Team mit Code "${code}" gefunden`, 'error'); return; }
             if (state.user && !state.user.joinedTeams.includes(team.id)) {
                 state.user.joinedTeams.push(team.id);
                 await apiPost({ action: 'updateUserTeams', userId: state.user.id, joinedTeams: state.user.joinedTeams });
             }
-
             input.value = '';
             state.activeTeamId = team.id;
+            state.shouldAnimateCards = true;
             saveCache();
             renderAll();
             closeModal('teamModal');
@@ -978,43 +977,41 @@
         async function deleteTeam(teamId) {
             if (teamId === 'team-main') return;
             if (!confirm('Team und alle zugehörigen Aufgaben unwiderruflich löschen?')) return;
-
             state.teams = state.teams.filter(t => t.id !== teamId);
             state.tasks = state.tasks.filter(t => t.teamId !== teamId);
-            if (state.user) {
-                state.user.joinedTeams = state.user.joinedTeams.filter(id => id !== teamId);
-            }
+            if (state.user) state.user.joinedTeams = state.user.joinedTeams.filter(id => id !== teamId);
             if (state.activeTeamId === teamId) state.activeTeamId = 'team-main';
-
+            state.shouldAnimateCards = true;
             saveCache();
             renderAll();
             renderTeamModalList();
             showToast('Team gelöscht', 'info');
+            await apiPost({ action: 'deleteTeam', teamId, userId: state.user?.id, joinedTeams: state.user?.joinedTeams });
+        }
 
-            await apiPost({
-                action: 'deleteTeam',
-                teamId,
-                userId: state.user?.id,
-                joinedTeams: state.user?.joinedTeams
+        // =========================================================================
+        // TASKS: NUR SYSTEM-NUTZER ALS ZUWEISUNG
+        // =========================================================================
+        function populateAssigneeSelect(selectEl, currentVal) {
+            const members = getRegisteredTeamMembers();
+            let html = `<option value="">Nicht zugewiesen</option>`;
+            members.forEach(u => {
+                const label = u.role ? `${u.name} (${u.role})` : u.name;
+                html += `<option value="${escapeHtml(u.name)}" ${u.name === currentVal ? 'selected' : ''}>${escapeHtml(label)}</option>`;
             });
+            selectEl.innerHTML = html;
         }
 
-        // =========================================================================
-        // TASKS: CREATE, EDIT, DELETE, DRAG & DROP
-        // =========================================================================
-        function openQuickAdd(status) {
-            openTaskModal(null, status);
-        }
+        function openQuickAdd(status) { openTaskModal(null, status); }
 
         function openTaskModal(editId = null, defaultStatus = 'neu') {
             document.getElementById('taskForm').reset();
             document.getElementById('taskEditId').value = '';
             document.getElementById('taskDefaultStatus').value = defaultStatus;
             document.getElementById('taskModalTitle').textContent = editId ? 'Aufgabe bearbeiten' : 'Neue Aufgabe';
-            document.getElementById('taskAssignee').value = state.user?.name || '';
 
-            document.getElementById('userSuggestions').innerHTML = state.users
-                .map(u => `<option value="${escapeHtml(u.name)}">`).join('');
+            const sel = document.getElementById('taskAssigneeSelect');
+            let defaultAssignee = state.user?.name || '';
 
             if (editId) {
                 const t = state.tasks.find(x => x.id === editId);
@@ -1022,13 +1019,14 @@
                     document.getElementById('taskEditId').value = t.id;
                     document.getElementById('taskTitle').value = t.titel;
                     document.getElementById('taskDesc').value = t.beschreibung;
-                    document.getElementById('taskAssignee').value = t.mitarbeiter;
                     document.getElementById('taskDeadline').value = t.deadline;
                     document.getElementById('taskCategory').value = t.kategorie;
                     document.getElementById('taskPrio').value = t.prio;
+                    defaultAssignee = t.mitarbeiter || '';
                 }
             }
 
+            populateAssigneeSelect(sel, defaultAssignee);
             document.getElementById('taskModal').classList.remove('hidden');
             setTimeout(() => document.getElementById('taskTitle').focus(), 60);
             lucide.createIcons();
@@ -1040,28 +1038,33 @@
             const titel = document.getElementById('taskTitle').value.trim();
             if (!titel) return;
 
+            const mitarbeiter = document.getElementById('taskAssigneeSelect').value;
+
             const payloadFields = {
                 titel,
                 beschreibung: document.getElementById('taskDesc').value.trim(),
-                mitarbeiter: document.getElementById('taskAssignee').value.trim() || state.user?.name || '',
+                mitarbeiter,
                 deadline: document.getElementById('taskDeadline').value,
                 kategorie: document.getElementById('taskCategory').value,
                 prio: document.getElementById('taskPrio').value
             };
 
             closeModal('taskModal');
+            state.shouldAnimateCards = false;
 
             if (editId) {
                 const idx = state.tasks.findIndex(t => t.id === editId);
                 if (idx !== -1) {
                     state.tasks[idx] = { ...state.tasks[idx], ...payloadFields, updatedAt: new Date().toISOString() };
+                    const log = logActivityLocal('hat Aufgabe bearbeitet', titel);
                     saveCache();
                     renderBoard();
                     if (state.detailTaskId === editId) renderDetailDrawer();
                     showToast('Aufgabe aktualisiert', 'success');
-                    await apiPost({ action: 'updateTask', task: state.tasks[idx] });
+                    await apiPost({ action: 'updateTask', task: state.tasks[idx], log });
                 }
             } else {
+                const now = new Date().toISOString();
                 const newTask = {
                     id: 'tsk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                     teamId: state.activeTeamId,
@@ -1070,50 +1073,108 @@
                     unterpunkte: [],
                     comments: [],
                     createdBy: state.user?.name || '',
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString()
+                    createdAt: now,
+                    updatedAt: now
                 };
                 state.tasks.unshift(newTask);
+                const log = logActivityLocal(mitarbeiter ? `hat erstellt & ${mitarbeiter} zugewiesen` : 'hat Aufgabe erstellt', titel);
                 saveCache();
                 renderBoard();
                 showToast('Aufgabe erstellt', 'success');
-                await apiPost({ action: 'createTask', task: newTask });
+                await apiPost({ action: 'createTask', task: newTask, log });
             }
         }
 
-        // Drag & Drop
-        function onDragStart(e, id) {
+        // Drag & Drop für Karten
+        function onCardDragStart(e, id) {
             state.draggedTaskId = id;
             e.dataTransfer.setData('text/plain', id);
             e.currentTarget.classList.add('dragging');
         }
-        function onDragEnd(e) {
+        function onCardDragEnd(e) {
             e.currentTarget.classList.remove('dragging');
+            clearDropIndicators();
+        }
+        function clearDropIndicators() {
             document.querySelectorAll('.liquid-column').forEach(c => c.classList.remove('drag-over'));
+            document.querySelectorAll('.liquid-card').forEach(c => c.classList.remove('drop-before', 'drop-after'));
         }
-        function onDragOver(e) { e.preventDefault(); }
-        function onDragEnter(e) { e.currentTarget.classList.add('drag-over'); }
-        function onDragLeave(e) {
-            if (!e.currentTarget.contains(e.relatedTarget)) {
-                e.currentTarget.classList.remove('drag-over');
-            }
-        }
-        async function onDrop(e, targetStatus) {
+        function onCardDragOver(e, targetId) {
+            if (!state.draggedTaskId || state.draggedTaskId === targetId) return;
             e.preventDefault();
-            e.currentTarget.classList.remove('drag-over');
+            e.stopPropagation();
+            const rect = e.currentTarget.getBoundingClientRect();
+            const isTop = (e.clientY - rect.top) < rect.height / 2;
+            e.currentTarget.classList.toggle('drop-before', isTop);
+            e.currentTarget.classList.toggle('drop-after', !isTop);
+        }
+        function onCardDragLeave(e) {
+            e.currentTarget.classList.remove('drop-before', 'drop-after');
+        }
+        async function onCardDrop(e, targetId, targetStatus) {
+            e.preventDefault();
+            e.stopPropagation();
+            const draggedId = state.draggedTaskId || e.dataTransfer.getData('text/plain');
+            const rect = e.currentTarget.getBoundingClientRect();
+            const dropBefore = (e.clientY - rect.top) < rect.height / 2;
+            clearDropIndicators();
+            if (!draggedId || draggedId === targetId) return;
+
+            const draggedTask = state.tasks.find(t => t.id === draggedId);
+            if (!draggedTask) return;
+
+            const colTasks = getSortedColumnTasks(targetStatus).filter(t => t.id !== draggedId);
+            const targetIdx = colTasks.findIndex(t => t.id === targetId);
+            if (targetIdx === -1) return;
+
+            const getTs = t => new Date(t.updatedAt || t.createdAt || 0).getTime();
+            let newTs;
+            if (dropBefore) {
+                const afterTs = getTs(colTasks[targetIdx]);
+                const beforeTs = targetIdx > 0 ? getTs(colTasks[targetIdx - 1]) : afterTs + 60000;
+                newTs = Math.round((beforeTs + afterTs) / 2);
+            } else {
+                const beforeTs = getTs(colTasks[targetIdx]);
+                const afterTs = targetIdx < colTasks.length - 1 ? getTs(colTasks[targetIdx + 1]) : beforeTs - 60000;
+                newTs = Math.round((beforeTs + afterTs) / 2);
+            }
+
+            const statusChanged = draggedTask.status !== targetStatus;
+            draggedTask.status = targetStatus;
+            draggedTask.updatedAt = new Date(newTs).toISOString();
+
+            const log = statusChanged ? logActivityLocal(`hat nach "${statusLabel(targetStatus)}" verschoben`, draggedTask.titel) : null;
+            state.shouldAnimateCards = false;
+            saveCache();
+            renderBoard();
+            await apiPost({ action: 'updateTask', task: draggedTask, log });
+        }
+
+        function onColDragOver(e) { e.preventDefault(); }
+        function onColDragEnter(e) { e.currentTarget.classList.add('drag-over'); }
+        function onColDragLeave(e) { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('drag-over'); }
+        async function onColDrop(e, targetStatus) {
+            e.preventDefault();
+            clearDropIndicators();
             const id = state.draggedTaskId || e.dataTransfer.getData('text/plain');
             const task = state.tasks.find(t => t.id === id);
             if (!task || task.status === targetStatus) return;
 
             task.status = targetStatus;
             task.updatedAt = new Date().toISOString();
+            const log = logActivityLocal(`hat nach "${statusLabel(targetStatus)}" verschoben`, task.titel);
+            state.shouldAnimateCards = false;
             saveCache();
             renderBoard();
-            await apiPost({ action: 'updateTask', task });
+            await apiPost({ action: 'updateTask', task, log });
+        }
+
+        function statusLabel(st) {
+            return { neu: 'Offen', arbeit: 'In Arbeit', test: 'Zur Prüfung', fertig: 'Erledigt' }[st] || st;
         }
 
         // =========================================================================
-        // DETAIL DRAWER (SUBTASKS & COMMENTS)
+        // DETAIL DRAWER
         // =========================================================================
         function openDetailDrawer(id) {
             state.detailTaskId = id;
@@ -1129,45 +1190,51 @@
             document.getElementById('detailTitle').textContent = t.titel;
             document.getElementById('detailCat').textContent = t.kategorie;
             document.getElementById('detailDesc').textContent = t.beschreibung || 'Keine Beschreibung hinterlegt.';
-            document.getElementById('detailAssignee').textContent = t.mitarbeiter || 'Nicht zugewiesen';
             document.getElementById('detailDeadline').textContent = t.deadline ? formatDate(t.deadline) : 'Kein Datum';
             document.getElementById('detailStatusSelect').value = t.status;
+            populateAssigneeSelect(document.getElementById('detailAssigneeSelect'), t.mitarbeiter || '');
 
             const prioEl = document.getElementById('detailPrio');
-            const prioMap = {
-                hoch: ['Hoch', 'bg-rose-100 text-rose-700'],
-                mittel: ['Mittel', 'bg-amber-100 text-amber-700'],
-                niedrig: ['Niedrig', 'bg-emerald-100 text-emerald-700']
-            };
+            const prioMap = { hoch: ['Hoch', 'bg-rose-100 text-rose-700'], mittel: ['Mittel', 'bg-amber-100 text-amber-700'], niedrig: ['Niedrig', 'bg-emerald-100 text-emerald-700'] };
             const [pLabel, pClass] = prioMap[t.prio] || prioMap.mittel;
             prioEl.textContent = pLabel;
             prioEl.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold ${pClass}`;
 
             const subs = t.unterpunkte || [];
-            const doneCount = subs.filter(s => s.done).length;
-            document.getElementById('detailSubStats').textContent = `${doneCount}/${subs.length}`;
+            document.getElementById('detailSubStats').textContent = `${subs.filter(s => s.done).length}/${subs.length}`;
             document.getElementById('detailSubList').innerHTML = subs.length === 0
                 ? '<div class="text-xs text-slate-400 py-1">Noch keine Teilschritte.</div>'
                 : subs.map((s, i) => `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/75 border border-white group">
-                        <label class="flex items-center gap-2.5 cursor-pointer flex-1 text-xs ${s.done ? 'line-through text-slate-400' : 'text-slate-800'}">
-                            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask(${i})" class="w-4 h-4 rounded accent-blue-600 cursor-pointer">
-                            <span>${escapeHtml(s.titel)}</span>
-                        </label>
-                        <button onclick="removeSubtask(${i})" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 p-1 transition-all">
-                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/75 border border-white group transition-all"
+                         draggable="true"
+                         ondragstart="onSubDragStart(event, ${i})"
+                         ondragover="onSubDragOver(event)"
+                         ondragleave="event.currentTarget.classList.remove('sub-drop-over')"
+                         ondrop="onSubDrop(event, ${i})">
+                        <div class="flex items-center gap-2 flex-1 min-w-0">
+                            <span class="cursor-grab text-slate-300 hover:text-slate-500 shrink-0" title="Ziehen zum Verschieben"><i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i></span>
+                            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask(${i})" class="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0">
+                            <span class="text-xs truncate ${s.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(s.titel)}</span>
+                        </div>
+                        <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                            <button onclick="editSubtask(${i})" class="text-slate-400 hover:text-blue-600 p-1 rounded-lg" title="Bearbeiten"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="removeSubtask(${i})" class="text-slate-400 hover:text-rose-500 p-1 rounded-lg" title="Löschen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
                     </div>
                 `).join('');
 
             const comments = t.comments || [];
             document.getElementById('detailComments').innerHTML = comments.length === 0
                 ? '<div class="text-xs text-slate-400 py-1">Noch keine Notizen.</div>'
-                : comments.map(c => `
-                    <div class="p-3 rounded-2xl bg-white/75 border border-white space-y-1">
+                : comments.map((c, i) => `
+                    <div class="p-3 rounded-2xl bg-white/75 border border-white space-y-1 group">
                         <div class="flex items-center justify-between text-[11px]">
                             <span class="font-semibold text-slate-800">${escapeHtml(c.author)}</span>
-                            <span class="text-slate-400">${escapeHtml(c.time)}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-slate-400">${escapeHtml(c.time)}</span>
+                                <button onclick="editComment(${i})" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-blue-600 p-0.5 transition-opacity" title="Bearbeiten"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                                <button onclick="deleteComment(${i})" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 p-0.5 transition-opacity" title="Löschen"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                            </div>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(c.text)}</p>
                     </div>
@@ -1180,9 +1247,25 @@
             const t = state.tasks.find(x => x.id === state.detailTaskId);
             if (!t) return;
             t.status = newStatus;
+            t.updatedAt = new Date().toISOString();
+            const log = logActivityLocal(`hat nach "${statusLabel(newStatus)}" verschoben`, t.titel);
+            state.shouldAnimateCards = false;
             saveCache();
             renderBoard();
-            await apiPost({ action: 'updateTask', task: t });
+            await apiPost({ action: 'updateTask', task: t, log });
+        }
+
+        async function changeDetailAssignee(newName) {
+            const t = state.tasks.find(x => x.id === state.detailTaskId);
+            if (!t) return;
+            t.mitarbeiter = newName;
+            t.updatedAt = new Date().toISOString();
+            const log = logActivityLocal(newName ? `hat ${newName} zugewiesen` : 'hat Zuweisung entfernt', t.titel);
+            state.shouldAnimateCards = false;
+            saveCache();
+            renderBoard();
+            showToast(newName ? `Zugewiesen an ${newName}` : 'Zuweisung entfernt', 'success');
+            await apiPost({ action: 'updateTask', task: t, log });
         }
 
         async function addSubtask() {
@@ -1192,7 +1275,9 @@
             if (!text || !t) return;
             t.unterpunkte = t.unterpunkte || [];
             t.unterpunkte.push({ titel: text, done: false });
+            t.updatedAt = new Date().toISOString();
             inp.value = '';
+            state.shouldAnimateCards = false;
             saveCache();
             renderDetailDrawer();
             renderBoard();
@@ -1203,6 +1288,22 @@
             const t = state.tasks.find(x => x.id === state.detailTaskId);
             if (!t || !t.unterpunkte[idx]) return;
             t.unterpunkte[idx].done = !t.unterpunkte[idx].done;
+            t.updatedAt = new Date().toISOString();
+            state.shouldAnimateCards = false;
+            saveCache();
+            renderDetailDrawer();
+            renderBoard();
+            await apiPost({ action: 'updateTask', task: t });
+        }
+
+        async function editSubtask(idx) {
+            const t = state.tasks.find(x => x.id === state.detailTaskId);
+            if (!t || !t.unterpunkte[idx]) return;
+            const updated = prompt('Teilschritt bearbeiten:', t.unterpunkte[idx].titel);
+            if (updated === null || !updated.trim()) return;
+            t.unterpunkte[idx].titel = updated.trim();
+            t.updatedAt = new Date().toISOString();
+            state.shouldAnimateCards = false;
             saveCache();
             renderDetailDrawer();
             renderBoard();
@@ -1213,9 +1314,35 @@
             const t = state.tasks.find(x => x.id === state.detailTaskId);
             if (!t) return;
             t.unterpunkte.splice(idx, 1);
+            t.updatedAt = new Date().toISOString();
+            state.shouldAnimateCards = false;
             saveCache();
             renderDetailDrawer();
             renderBoard();
+            await apiPost({ action: 'updateTask', task: t });
+        }
+
+        function onSubDragStart(e, idx) {
+            state.draggedSubIdx = idx;
+            e.dataTransfer.effectAllowed = 'move';
+        }
+        function onSubDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('sub-drop-over');
+        }
+        async function onSubDrop(e, targetIdx) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('sub-drop-over');
+            const fromIdx = state.draggedSubIdx;
+            if (fromIdx === null || fromIdx === targetIdx) return;
+            const t = state.tasks.find(x => x.id === state.detailTaskId);
+            if (!t || !t.unterpunkte) return;
+            const [moved] = t.unterpunkte.splice(fromIdx, 1);
+            t.unterpunkte.splice(targetIdx, 0, moved);
+            state.draggedSubIdx = null;
+            t.updatedAt = new Date().toISOString();
+            saveCache();
+            renderDetailDrawer();
             await apiPost({ action: 'updateTask', task: t });
         }
 
@@ -1230,7 +1357,34 @@
                 text,
                 time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
             });
+            t.updatedAt = new Date().toISOString();
             inp.value = '';
+            const log = logActivityLocal('hat kommentiert bei', t.titel);
+            state.shouldAnimateCards = false;
+            saveCache();
+            renderDetailDrawer();
+            renderBoard();
+            await apiPost({ action: 'updateTask', task: t, log });
+        }
+
+        async function editComment(idx) {
+            const t = state.tasks.find(x => x.id === state.detailTaskId);
+            if (!t || !t.comments[idx]) return;
+            const updated = prompt('Notiz bearbeiten:', t.comments[idx].text);
+            if (updated === null || !updated.trim()) return;
+            t.comments[idx].text = updated.trim();
+            t.updatedAt = new Date().toISOString();
+            saveCache();
+            renderDetailDrawer();
+            await apiPost({ action: 'updateTask', task: t });
+        }
+
+        async function deleteComment(idx) {
+            const t = state.tasks.find(x => x.id === state.detailTaskId);
+            if (!t || !t.comments[idx]) return;
+            t.comments.splice(idx, 1);
+            t.updatedAt = new Date().toISOString();
+            state.shouldAnimateCards = false;
             saveCache();
             renderDetailDrawer();
             renderBoard();
@@ -1245,13 +1399,47 @@
 
         async function deleteCurrentTask() {
             const id = state.detailTaskId;
+            const t = state.tasks.find(x => x.id === id);
             if (!id) return;
             closeModal('detailDrawer');
-            state.tasks = state.tasks.filter(t => t.id !== id);
+            state.tasks = state.tasks.filter(x => x.id !== id);
+            const log = logActivityLocal('hat Aufgabe gelöscht', t ? t.titel : '');
+            state.shouldAnimateCards = false;
             saveCache();
             renderBoard();
             showToast('Aufgabe gelöscht', 'info');
-            await apiPost({ action: 'deleteTask', taskId: id });
+            await apiPost({ action: 'deleteTask', taskId: id, teamId: state.activeTeamId, log });
+        }
+
+        // =========================================================================
+        // REPORT DRAWER
+        // =========================================================================
+        function openReportDrawer() {
+            const list = document.getElementById('reportList');
+            const teamActs = state.activities.filter(a => (a.teamId || 'team-main') === state.activeTeamId);
+
+            if (teamActs.length === 0) {
+                list.innerHTML = `<div class="p-6 rounded-2xl bg-white/60 border border-white text-center text-xs text-slate-400">Noch keine Aktivitäten in diesem Team aufgezeichnet.</div>`;
+            } else {
+                list.innerHTML = teamActs.map(a => `
+                    <div class="p-3.5 rounded-2xl bg-white/75 border border-white flex items-start gap-3">
+                        <div class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                            ${escapeHtml((a.user || '?').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase())}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs text-slate-800 leading-snug">
+                                <span class="font-semibold">${escapeHtml(a.user)}</span>
+                                <span class="text-slate-500"> ${escapeHtml(a.aktion)}</span>
+                            </div>
+                            ${a.ziel ? `<div class="text-xs font-medium text-slate-900 mt-0.5 truncate">„${escapeHtml(a.ziel)}“</div>` : ''}
+                            <div class="text-[10px] text-slate-400 mt-1">${formatDateTime(a.time)}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('reportDrawer').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         // =========================================================================
@@ -1268,8 +1456,7 @@
             const nm = document.getElementById('userNameNav');
             const rl = document.getElementById('userRoleNav');
             if (state.user) {
-                const initials = state.user.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
-                av.textContent = initials;
+                av.textContent = state.user.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
                 nm.textContent = state.user.name;
                 rl.textContent = state.user.role;
             } else {
@@ -1284,13 +1471,8 @@
             const myIds = state.user?.joinedTeams || ['team-main'];
             const myTeams = state.teams.filter(t => myIds.includes(t.id));
 
-            if (myTeams.length && !myTeams.some(t => t.id === state.activeTeamId)) {
-                state.activeTeamId = myTeams[0].id;
-            }
-
-            sel.innerHTML = myTeams
-                .map(t => `<option value="${t.id}" ${t.id === state.activeTeamId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`)
-                .join('');
+            if (myTeams.length && !myTeams.some(t => t.id === state.activeTeamId)) state.activeTeamId = myTeams[0].id;
+            sel.innerHTML = myTeams.map(t => `<option value="${t.id}" ${t.id === state.activeTeamId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('');
 
             const active = myTeams.find(t => t.id === state.activeTeamId) || myTeams[0];
             if (active) {
@@ -1305,7 +1487,20 @@
             btn.classList.toggle('bg-blue-600', state.onlyMyTasks);
             btn.classList.toggle('text-white', state.onlyMyTasks);
             btn.classList.toggle('text-slate-600', !state.onlyMyTasks);
+            state.shouldAnimateCards = false;
             renderBoard();
+        }
+
+        function toggleColCollapse(status) {
+            state.expandedCols[status] = !state.expandedCols[status];
+            state.shouldAnimateCards = false;
+            renderBoard();
+        }
+
+        function getSortedColumnTasks(status) {
+            return state.tasks
+                .filter(t => (t.teamId || 'team-main') === state.activeTeamId && (t.status || 'neu') === status)
+                .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
         }
 
         function renderBoard() {
@@ -1313,9 +1508,7 @@
             const teamTasks = state.tasks.filter(t => (t.teamId || 'team-main') === state.activeTeamId);
 
             const filtered = teamTasks.filter(t => {
-                if (state.onlyMyTasks && state.user) {
-                    if (!(t.mitarbeiter || '').toLowerCase().includes(state.user.name.toLowerCase())) return false;
-                }
+                if (state.onlyMyTasks && state.user && !(t.mitarbeiter || '').toLowerCase().includes(state.user.name.toLowerCase())) return false;
                 if (!q) return true;
                 return (t.titel || '').toLowerCase().includes(q) ||
                        (t.beschreibung || '').toLowerCase().includes(q) ||
@@ -1330,26 +1523,45 @@
             });
 
             Object.keys(cols).forEach(st => {
+                cols[st].sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+            });
+
+            Object.keys(cols).forEach(st => {
                 const container = document.getElementById('col-' + st);
+                const wrap = document.getElementById('collapse-' + st);
                 document.getElementById('count-' + st).textContent = cols[st].length;
 
-                if (cols[st].length === 0) {
-                    container.innerHTML = `
-                        <div class="h-28 rounded-2xl border border-dashed border-slate-900/10 flex flex-col items-center justify-center text-slate-400 text-xs">
-                            <span>Keine Aufgaben</span>
-                        </div>`;
+                let itemsToShow = cols[st];
+                if (cols[st].length > COLUMN_COLLAPSE_LIMIT) {
+                    const hiddenCount = cols[st].length - COLUMN_COLLAPSE_LIMIT;
+                    const isExpanded = !!state.expandedCols[st];
+                    if (!isExpanded) itemsToShow = cols[st].slice(0, COLUMN_COLLAPSE_LIMIT);
+                    wrap.classList.remove('hidden');
+                    wrap.innerHTML = `
+                        <button onclick="toggleColCollapse('${st}')" class="w-full py-2 rounded-xl bg-white/65 hover:bg-white border border-white text-xs font-semibold text-slate-600 transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                            <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+                            <span>${isExpanded ? 'Weniger anzeigen' : `+ ${hiddenCount} weitere anzeigen`}</span>
+                        </button>`;
                 } else {
-                    container.innerHTML = cols[st].map((t, idx) => renderCard(t, idx)).join('');
+                    wrap.classList.add('hidden');
+                    wrap.innerHTML = '';
+                }
+
+                if (itemsToShow.length === 0) {
+                    container.innerHTML = `<div class="h-28 rounded-2xl border border-dashed border-slate-900/10 flex flex-col items-center justify-center text-slate-400 text-xs"><span>Keine Aufgaben</span></div>`;
+                } else {
+                    container.innerHTML = itemsToShow.map((t, idx) => renderCard(t, idx, st)).join('');
                 }
             });
 
+            state.shouldAnimateCards = false;
+
             const total = teamTasks.length;
             const done = teamTasks.filter(t => t.status === 'fertig').length;
-            const active = total - done;
             const pct = total ? Math.round((done / total) * 100) : 0;
 
             document.getElementById('statTotal').textContent = total;
-            document.getElementById('statActive').textContent = active;
+            document.getElementById('statActive').textContent = total - done;
             document.getElementById('statDone').textContent = done;
             document.getElementById('progressBarFill').style.width = pct + '%';
             document.getElementById('progressPercent').textContent = pct + '%';
@@ -1357,20 +1569,25 @@
             lucide.createIcons();
         }
 
-        function renderCard(t, idx) {
+        function renderCard(t, idx, status) {
             const prioDot = t.prio === 'hoch' ? 'bg-rose-500' : t.prio === 'niedrig' ? 'bg-emerald-500' : 'bg-amber-400';
             const subs = t.unterpunkte || [];
             const doneSubs = subs.filter(s => s.done).length;
             const commentsCount = (t.comments || []).length;
             const isOverdue = t.deadline && t.status !== 'fertig' && new Date(t.deadline) < new Date(new Date().toDateString());
             const initials = (t.mitarbeiter || '?').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+            const animClass = state.shouldAnimateCards ? 'animate-card' : '';
+            const animStyle = state.shouldAnimateCards ? `style="animation-delay: ${Math.min(idx * 30, 180)}ms"` : '';
 
             return `
-                <article class="liquid-card animate-card rounded-2xl p-4 cursor-pointer space-y-3"
-                         style="animation-delay: ${Math.min(idx * 35, 220)}ms"
+                <article class="liquid-card ${animClass} rounded-2xl p-4 cursor-pointer space-y-3"
+                         ${animStyle}
                          draggable="true"
-                         ondragstart="onDragStart(event, '${t.id}')"
-                         ondragend="onDragEnd(event)"
+                         ondragstart="onCardDragStart(event, '${t.id}')"
+                         ondragend="onCardDragEnd(event)"
+                         ondragover="onCardDragOver(event, '${t.id}')"
+                         ondragleave="onCardDragLeave(event)"
+                         ondrop="onCardDrop(event, '${t.id}', '${status}')"
                          onclick="openDetailDrawer('${t.id}')">
                     
                     <div class="flex items-center justify-between gap-2">
@@ -1394,8 +1611,8 @@
 
                     <div class="flex items-center justify-between pt-1 border-t border-slate-900/[0.05]">
                         <div class="flex items-center gap-2">
-                            <div class="w-6 h-6 rounded-full bg-slate-900/[0.07] text-slate-700 text-[10px] font-bold flex items-center justify-center" title="${escapeHtml(t.mitarbeiter || '')}">${escapeHtml(initials)}</div>
-                            <span class="text-[11px] font-medium text-slate-500 truncate max-w-[95px]">${escapeHtml(t.mitarbeiter || '-')}</span>
+                            <div class="w-6 h-6 rounded-full bg-slate-900/[0.07] text-slate-700 text-[10px] font-bold flex items-center justify-center" title="${escapeHtml(t.mitarbeiter || 'Nicht zugewiesen')}">${escapeHtml(initials)}</div>
+                            <span class="text-[11px] font-medium text-slate-500 truncate max-w-[95px]">${escapeHtml(t.mitarbeiter || 'Offen')}</span>
                         </div>
                         <div class="flex items-center gap-2.5 text-[11px] font-medium ${isOverdue ? 'text-rose-600' : 'text-slate-400'}">
                             ${commentsCount > 0 ? `<span class="flex items-center gap-0.5"><i data-lucide="message-circle" class="w-3 h-3"></i>${commentsCount}</span>` : ''}
@@ -1407,7 +1624,7 @@
         }
 
         // =========================================================================
-        // UTILITIES & KEYBOARD SHORTCUTS
+        // UTILITIES & SHORTCUTS
         // =========================================================================
         function closeModal(id) {
             document.getElementById(id).classList.add('hidden');
@@ -1419,12 +1636,13 @@
         }
 
         function formatDate(iso) {
-            try { return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
-            catch { return iso; }
+            try { return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch { return iso; }
         }
         function formatDateShort(iso) {
-            try { return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'short' }); }
-            catch { return iso; }
+            try { return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'short' }); } catch { return iso; }
+        }
+        function formatDateTime(iso) {
+            try { return new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch { return iso; }
         }
 
         function showToast(msg, type = 'info') {
@@ -1445,33 +1663,28 @@
         document.addEventListener('keydown', e => {
             const tag = document.activeElement?.tagName;
             if (e.key === 'Escape') {
-                ['taskModal', 'teamModal', 'detailDrawer'].forEach(closeModal);
+                ['taskModal', 'teamModal', 'detailDrawer', 'reportDrawer'].forEach(closeModal);
                 if (state.user) closeModal('authModal');
             }
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-            if (e.key.toLowerCase() === 'n' && state.user) {
-                e.preventDefault();
-                openTaskModal();
-            } else if (e.key === '/') {
-                e.preventDefault();
-                document.getElementById('searchInput').focus();
+            if (e.key.toLowerCase() === 'n' && state.user) { e.preventDefault(); openTaskModal(); }
+            else if (e.key === '/') { e.preventDefault(); document.getElementById('searchInput').focus(); }
+        });
+
+        // Sofort lautlos abgleichen, sobald der Tab wieder aktiv wird
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && state.user) {
+                fetchAllData(true);
             }
         });
 
-        // =========================================================================
-        // INIT
-        // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             loadCache();
             renderAll();
             lucide.createIcons();
-
-            if (!state.user) {
-                openAuthModal(true);
-            }
-
+            if (!state.user) openAuthModal(true);
             fetchAllData(true);
-            setInterval(() => fetchAllData(true), 25000);
+            setInterval(() => fetchAllData(true), 60000);
         });
     </script>
 </body>
