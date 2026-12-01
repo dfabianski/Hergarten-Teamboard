@@ -9,9 +9,11 @@
     <style>
         :root {
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
-            --glass-bg: rgba(255, 255, 255, 0.56);
-            --glass-card: rgba(255, 255, 255, 0.78);
-            --glass-border: rgba(255, 255, 255, 0.82);
+            --glass-bg: rgba(255, 255, 255, 0.58);
+            --glass-card: rgba(255, 255, 255, 0.80);
+            --glass-sub: rgba(255, 255, 255, 0.72);
+            --glass-sub-border: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(255, 255, 255, 0.85);
             --glass-shadow: 0 10px 40px -10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
 
@@ -26,8 +28,10 @@
             color: #0f172a;
             overflow-x: hidden;
             min-height: 100vh;
+            transition: background-color 0.4s var(--spring), color 0.3s ease;
         }
 
+        /* ==================== AMBIENT BACKDROP ==================== */
         .ambient-canvas {
             position: fixed;
             inset: 0;
@@ -35,6 +39,7 @@
             pointer-events: none;
             overflow: hidden;
             background: linear-gradient(135deg, #f6f8fc 0%, #edf2fa 45%, #f5f3ff 100%);
+            transition: background 0.5s ease;
         }
 
         .orb {
@@ -44,6 +49,7 @@
             opacity: 0.65;
             animation: floatOrb 22s ease-in-out infinite alternate;
             will-change: transform;
+            transition: opacity 0.5s ease;
         }
 
         .orb-1 { width: 520px; height: 520px; background: radial-gradient(circle, rgba(125, 211, 252, 0.55) 0%, rgba(125, 211, 252, 0) 70%); top: -140px; left: -100px; }
@@ -55,19 +61,21 @@
             100% { transform: translate(45px, 35px) scale(1.08); }
         }
 
+        /* ==================== LIGHT LIQUID GLASS ==================== */
         .liquid-glass {
             background: var(--glass-bg);
             backdrop-filter: blur(28px) saturate(190%);
             -webkit-backdrop-filter: blur(28px) saturate(190%);
             border: 1px solid var(--glass-border);
             box-shadow: var(--glass-shadow);
+            transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
         }
 
         .liquid-column {
-            background: rgba(255, 255, 255, 0.42);
+            background: rgba(255, 255, 255, 0.44);
             backdrop-filter: blur(24px) saturate(170%);
             -webkit-backdrop-filter: blur(24px) saturate(170%);
-            border: 1px solid rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.74);
             box-shadow: 0 8px 32px -12px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
             transition: background-color 0.25s var(--spring), border-color 0.25s var(--spring), box-shadow 0.25s var(--spring);
         }
@@ -89,7 +97,7 @@
 
         .liquid-card:hover {
             transform: translateY(-2px);
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
         }
 
@@ -98,15 +106,20 @@
         .liquid-card.drop-after { border-bottom: 2.5px solid #0071E3 !important; }
 
         .liquid-modal {
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.90);
             backdrop-filter: blur(36px) saturate(200%);
             -webkit-backdrop-filter: blur(36px) saturate(200%);
-            border: 1px solid rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.96);
             box-shadow: 0 28px 70px -15px rgba(15, 23, 42, 0.18), inset 0 1px 0 #ffffff;
         }
 
+        .glass-subsurface {
+            background: var(--glass-sub);
+            border: 1px solid var(--glass-sub-border);
+        }
+
         .liquid-input {
-            background: rgba(255, 255, 255, 0.72);
+            background: rgba(255, 255, 255, 0.76);
             border: 1px solid rgba(15, 23, 42, 0.08);
             box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
             transition: all 0.22s var(--spring);
@@ -129,14 +142,170 @@
         .btn-apple-primary:active { transform: scale(0.97); }
 
         .btn-glass {
-            background: rgba(255, 255, 255, 0.68);
+            background: rgba(255, 255, 255, 0.72);
             border: 1px solid rgba(15, 23, 42, 0.07);
             box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
             transition: all 0.22s var(--spring);
         }
-        .btn-glass:hover { background: rgba(255, 255, 255, 0.95); transform: translateY(-1px); box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff; }
+        .btn-glass:hover { background: rgba(255, 255, 255, 0.96); transform: translateY(-1px); box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff; }
         .btn-glass:active { transform: scale(0.97); }
 
+        .context-menu {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(32px) saturate(210%);
+            -webkit-backdrop-filter: blur(32px) saturate(210%);
+            border: 1px solid rgba(255, 255, 255, 0.98);
+            box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.05);
+            animation: ctxPop 0.18s var(--spring) forwards;
+            transform-origin: top left;
+        }
+
+        @keyframes ctxPop {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ==================== MIDNIGHT LIQUID GLASS (DARK MODE) ==================== */
+        body.midnight {
+            background-color: #070a12;
+            color: #f1f5f9;
+        }
+
+        body.midnight .ambient-canvas {
+            background: radial-gradient(circle at 15% 10%, #0f1b33 0%, #070a12 48%, #100c20 100%);
+        }
+
+        body.midnight .orb-1 {
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0) 70%);
+        }
+        body.midnight .orb-2 {
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0) 70%);
+        }
+        body.midnight .orb-3 {
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0) 70%);
+        }
+
+        body.midnight .liquid-glass {
+            background: rgba(20, 26, 40, 0.68);
+            border-color: rgba(255, 255, 255, 0.11);
+            box-shadow: 0 14px 44px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        body.midnight .liquid-column {
+            background: rgba(18, 23, 36, 0.54);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 36px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        }
+
+        body.midnight .liquid-column.drag-over {
+            background: rgba(10, 132, 255, 0.16);
+            border-color: rgba(10, 132, 255, 0.55);
+            box-shadow: 0 12px 36px -8px rgba(10, 132, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        body.midnight .liquid-card {
+            background: rgba(28, 35, 52, 0.72);
+            border-color: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+        }
+
+        body.midnight .liquid-card:hover {
+            background: rgba(36, 45, 66, 0.88);
+            border-color: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 16px 34px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+
+        body.midnight .liquid-modal {
+            background: rgba(20, 25, 38, 0.88);
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        body.midnight .context-menu {
+            background: rgba(24, 30, 46, 0.92);
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        body.midnight .glass-subsurface {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.09);
+        }
+
+        body.midnight .liquid-input {
+            background: rgba(11, 15, 25, 0.68);
+            border-color: rgba(255, 255, 255, 0.10);
+            color: #f1f5f9;
+        }
+
+        body.midnight .liquid-input:focus {
+            background: rgba(11, 15, 25, 0.94);
+            border-color: rgba(10, 132, 255, 0.65);
+            box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.18);
+        }
+
+        body.midnight select option {
+            background-color: #141a28;
+            color: #f1f5f9;
+        }
+
+        body.midnight .btn-glass {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.10);
+            color: #e2e8f0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        body.midnight .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.13);
+            color: #ffffff;
+        }
+
+        /* Midnight Text & Surface Mappings */
+        body.midnight .text-slate-900 { color: #f8fafc !important; }
+        body.midnight .text-slate-800 { color: #e2e8f0 !important; }
+        body.midnight .text-slate-700 { color: #cbd5e1 !important; }
+        body.midnight .text-slate-600 { color: #94a3b8 !important; }
+        body.midnight .text-slate-500 { color: #94a3b8 !important; }
+        body.midnight .text-slate-400 { color: #64748b !important; }
+
+        body.midnight .bg-white\/60,
+        body.midnight .bg-white\/70,
+        body.midnight .bg-white\/75,
+        body.midnight .bg-white\/50 {
+            background-color: rgba(255, 255, 255, 0.06) !important;
+            border-color: rgba(255, 255, 255, 0.10) !important;
+        }
+        body.midnight .hover\:bg-white:hover,
+        body.midnight .hover\:bg-white\/90:hover,
+        body.midnight .hover\:bg-white\/60:hover {
+            background-color: rgba(255, 255, 255, 0.11) !important;
+        }
+        body.midnight .border-white,
+        body.midnight .border-white\/90,
+        body.midnight .border-white\/80 {
+            border-color: rgba(255, 255, 255, 0.10) !important;
+        }
+        body.midnight .border-slate-900\/10,
+        body.midnight .border-slate-900\/\[0\.05\] {
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.midnight .bg-slate-900\/\[0\.04\],
+        body.midnight .bg-slate-900\/\[0\.06\],
+        body.midnight .bg-slate-900\/\[0\.07\],
+        body.midnight .bg-slate-900\/5,
+        body.midnight .bg-slate-900\/10 {
+            background-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.midnight .hover\:bg-slate-900\/5:hover {
+            background-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.midnight .bg-blue-50 {
+            background-color: rgba(10, 132, 255, 0.18) !important;
+            color: #60a5fa !important;
+            border-color: rgba(10, 132, 255, 0.35) !important;
+        }
+
+        /* Animations */
         @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
         .animate-modal { animation: modalIn 0.32s var(--spring) forwards; }
 
@@ -150,11 +319,11 @@
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.14); border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.25); }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.22); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.38); }
     </style>
 </head>
-<body class="selection:bg-blue-500/20 selection:text-blue-900">
+<body class="selection:bg-blue-500/20 selection:text-blue-500">
 
     <div class="ambient-canvas">
         <div class="orb orb-1"></div>
@@ -162,7 +331,10 @@
         <div class="orb orb-3"></div>
     </div>
 
-    <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2.5 pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[70] flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <!-- Right-Click Context Menu -->
+    <div id="cardContextMenu" class="fixed z-[65] hidden context-menu rounded-2xl p-1.5 w-56 text-xs select-none"></div>
 
     <!-- Header -->
     <header class="sticky top-4 z-40 px-4 sm:px-6 max-w-[1440px] mx-auto">
@@ -171,9 +343,14 @@
             <!-- Left -->
             <div class="flex items-center gap-3">
                 <div class="flex items-center gap-2.5 pr-2">
-                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-700 text-white flex items-center justify-center shadow-md">
+                    <button onclick="toggleTheme()" id="themeLogoBtn"
+                            class="relative w-9 h-9 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-700 text-white flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer group"
+                            title="Midnight Liquid Glass umschalten">
                         <span class="font-bold text-sm tracking-tight">H</span>
-                    </div>
+                        <span id="themeBadgeIcon" class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white text-slate-800 shadow flex items-center justify-center border border-slate-200/80">
+                            <i data-lucide="moon" class="w-2.5 h-2.5"></i>
+                        </span>
+                    </button>
                     <div class="hidden sm:block">
                         <div class="text-[15px] font-semibold tracking-tight text-slate-900 leading-none">Hergarten</div>
                         <div class="flex items-center gap-1.5 mt-1">
@@ -230,7 +407,7 @@
                 </button>
 
                 <button onclick="openAuthModal(false)" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white/70 hover:bg-white border border-white/90 shadow-sm transition-all" title="Profil & Abmelden">
-                    <div id="userAvatar" class="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 text-white text-xs font-bold flex items-center justify-center shadow-sm">?</div>
+                    <div id="userAvatar" class="w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-sm" style="background: linear-gradient(135deg, #0A84FF, #5E5CE6);">?</div>
                     <div class="text-left hidden sm:block">
                         <div id="userNameNav" class="text-xs font-semibold text-slate-800 leading-tight max-w-[110px] truncate">Anmelden</div>
                         <div id="userRoleNav" class="text-[10px] text-slate-500 leading-tight max-w-[110px] truncate">Gesperrt</div>
@@ -247,16 +424,16 @@
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 px-1">
             <div>
                 <h1 id="workspaceTitle" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Hergarten Hauptteam</h1>
-                <p id="workspaceSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Zuletzt bearbeitete Aufgaben stehen automatisch oben</p>
+                <p id="workspaceSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Zuletzt bearbeitete Aufgaben stehen automatisch oben · Rechtsklick für Schnellaktionen</p>
             </div>
 
             <div class="liquid-glass rounded-2xl px-4 py-2.5 flex items-center gap-5 self-start sm:self-auto">
                 <div class="flex items-center gap-4 text-xs">
                     <div><span class="text-slate-400 font-medium">Gesamt</span><span id="statTotal" class="ml-1.5 font-bold text-slate-800 tabular-nums">0</span></div>
                     <div class="h-3.5 w-px bg-slate-900/10"></div>
-                    <div><span class="text-slate-400 font-medium">Aktiv</span><span id="statActive" class="ml-1.5 font-bold text-blue-600 tabular-nums">0</span></div>
+                    <div><span class="text-slate-400 font-medium">Aktiv</span><span id="statActive" class="ml-1.5 font-bold text-blue-500 tabular-nums">0</span></div>
                     <div class="h-3.5 w-px bg-slate-900/10"></div>
-                    <div><span class="text-slate-400 font-medium">Erledigt</span><span id="statDone" class="ml-1.5 font-bold text-emerald-600 tabular-nums">0</span></div>
+                    <div><span class="text-slate-400 font-medium">Erledigt</span><span id="statDone" class="ml-1.5 font-bold text-emerald-500 tabular-nums">0</span></div>
                 </div>
                 <div class="hidden sm:flex items-center gap-2">
                     <div class="w-24 h-1.5 bg-slate-900/10 rounded-full overflow-hidden">
@@ -280,11 +457,9 @@
                     </div>
                     <span id="count-neu" class="text-[11px] font-semibold text-slate-500 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-neu" class="space-y-3 min-h-[260px]"></div>
+                <div id="col-neu" class="space-y-3 min-h-[240px]"></div>
                 <div id="collapse-neu" class="mt-2.5 hidden"></div>
-                <button onclick="openQuickAdd('neu')" class="mt-3 w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center justify-center gap-1.5">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Schnell hinzufügen
-                </button>
+                <div id="quickadd-neu" class="mt-3"></div>
             </section>
 
             <!-- In Arbeit -->
@@ -295,13 +470,11 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-blue-500 ring-4 ring-blue-500/15"></span>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">In Arbeit</h2>
                     </div>
-                    <span id="count-arbeit" class="text-[11px] font-semibold text-blue-600 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
+                    <span id="count-arbeit" class="text-[11px] font-semibold text-blue-500 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-arbeit" class="space-y-3 min-h-[260px]"></div>
+                <div id="col-arbeit" class="space-y-3 min-h-[240px]"></div>
                 <div id="collapse-arbeit" class="mt-2.5 hidden"></div>
-                <button onclick="openQuickAdd('arbeit')" class="mt-3 w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center justify-center gap-1.5">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Schnell hinzufügen
-                </button>
+                <div id="quickadd-arbeit" class="mt-3"></div>
             </section>
 
             <!-- Zur Prüfung -->
@@ -312,13 +485,11 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/15"></span>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Zur Prüfung</h2>
                     </div>
-                    <span id="count-test" class="text-[11px] font-semibold text-amber-600 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
+                    <span id="count-test" class="text-[11px] font-semibold text-amber-500 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-test" class="space-y-3 min-h-[260px]"></div>
+                <div id="col-test" class="space-y-3 min-h-[240px]"></div>
                 <div id="collapse-test" class="mt-2.5 hidden"></div>
-                <button onclick="openQuickAdd('test')" class="mt-3 w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center justify-center gap-1.5">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Schnell hinzufügen
-                </button>
+                <div id="quickadd-test" class="mt-3"></div>
             </section>
 
             <!-- Erledigt -->
@@ -329,20 +500,18 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15"></span>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Erledigt</h2>
                     </div>
-                    <span id="count-fertig" class="text-[11px] font-semibold text-emerald-600 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
+                    <span id="count-fertig" class="text-[11px] font-semibold text-emerald-500 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-fertig" class="space-y-3 min-h-[260px]"></div>
+                <div id="col-fertig" class="space-y-3 min-h-[240px]"></div>
                 <div id="collapse-fertig" class="mt-2.5 hidden"></div>
-                <button onclick="openQuickAdd('fertig')" class="mt-3 w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center justify-center gap-1.5">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Schnell hinzufügen
-                </button>
+                <div id="quickadd-fertig" class="mt-3"></div>
             </section>
 
         </div>
     </main>
 
     <!-- ==================== MODAL: AUTH ==================== -->
-    <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/20 backdrop-blur-md">
+    <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-md">
         <div class="liquid-modal animate-modal rounded-[28px] p-7 w-full max-w-md space-y-5">
             <div class="flex items-start justify-between">
                 <div>
@@ -388,14 +557,14 @@
                     <button type="submit" id="authSubmitBtn" class="btn-apple-primary w-full py-3 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2">
                         <span>Anmelden / Registrieren</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
-                    <button type="button" id="logoutBtn" onclick="logoutUser()" class="hidden w-full py-2.5 rounded-2xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">Abmelden & Sitzung sperren</button>
+                    <button type="button" id="logoutBtn" onclick="logoutUser()" class="hidden w-full py-2.5 rounded-2xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors">Abmelden & Sitzung sperren</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- ==================== MODAL: TEAMS ==================== -->
-    <div id="teamModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/20 backdrop-blur-md">
+    <div id="teamModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-md">
         <div class="liquid-modal animate-modal rounded-[28px] p-6 w-full max-w-lg max-h-[88vh] overflow-y-auto space-y-5">
             <div class="flex items-center justify-between">
                 <div>
@@ -405,14 +574,14 @@
                 <button onclick="closeModal('teamModal')" class="p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="p-3.5 rounded-2xl bg-white/60 border border-white space-y-2">
+                <div class="p-3.5 rounded-2xl glass-subsurface space-y-2">
                     <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mit Code beitreten</label>
                     <div class="flex gap-1.5">
                         <input type="text" id="joinCodeInput" placeholder="HG-1234" class="w-full px-3 py-2 rounded-xl text-xs font-mono uppercase liquid-input">
                         <button onclick="joinTeamByCode()" class="btn-apple-primary px-3 py-2 rounded-xl text-xs font-semibold shrink-0">Join</button>
                     </div>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-white/60 border border-white space-y-2">
+                <div class="p-3.5 rounded-2xl glass-subsurface space-y-2">
                     <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Neues Team</label>
                     <div class="flex gap-1.5">
                         <input type="text" id="newTeamNameInput" placeholder="z. B. IT-Projekte" class="w-full px-3 py-2 rounded-xl text-xs liquid-input">
@@ -427,8 +596,8 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: CREATE / EDIT TASK ==================== -->
-    <div id="taskModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/20 backdrop-blur-md">
+    <!-- ==================== MODAL: CREATE / EDIT TASK (MIT UNTERPUNKTEN) ==================== -->
+    <div id="taskModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-md">
         <div class="liquid-modal animate-modal rounded-[28px] p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-5">
                 <h2 id="taskModalTitle" class="text-lg font-bold tracking-tight text-slate-900">Neue Aufgabe</h2>
@@ -446,7 +615,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Beschreibung</label>
-                    <textarea id="taskDesc" rows="3" placeholder="Details, Kontext oder Links..." class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input resize-none"></textarea>
+                    <textarea id="taskDesc" rows="2" placeholder="Details, Kontext oder Links..." class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input resize-none"></textarea>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
@@ -481,7 +650,23 @@
                     </div>
                 </div>
 
-                <div class="flex justify-end gap-2.5 pt-3">
+                <!-- Unterpunkte direkt anlegen -->
+                <div class="pt-1">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-semibold text-slate-600">Teilschritte (optional)</label>
+                        <span id="modalSubCount" class="text-[11px] font-medium text-slate-400 tabular-nums">0</span>
+                    </div>
+                    <div id="modalSubList" class="space-y-1.5 mb-2 max-h-36 overflow-y-auto"></div>
+                    <div class="flex gap-2">
+                        <input type="text" id="modalSubInput"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault();addModalSubtask();}"
+                               placeholder="Teilschritt eingeben & Enter..."
+                               class="flex-1 px-3.5 py-2 rounded-xl text-xs liquid-input">
+                        <button type="button" onclick="addModalSubtask()" class="btn-glass px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700">+</button>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-900/10">
                     <button type="button" onclick="closeModal('taskModal')" class="btn-glass px-4 py-2.5 rounded-2xl text-xs font-semibold text-slate-600">Abbrechen</button>
                     <button type="submit" class="btn-apple-primary px-5 py-2.5 rounded-2xl text-xs font-semibold">Speichern</button>
                 </div>
@@ -490,7 +675,7 @@
     </div>
 
     <!-- ==================== DRAWER: TASK DETAIL ==================== -->
-    <div id="detailDrawer" class="fixed inset-0 z-50 hidden flex justify-end bg-slate-900/15 backdrop-blur-sm" onclick="if(event.target===this) closeModal('detailDrawer')">
+    <div id="detailDrawer" class="fixed inset-0 z-50 hidden flex justify-end bg-slate-900/20 backdrop-blur-sm" onclick="if(event.target===this) closeModal('detailDrawer')">
         <div class="liquid-modal animate-drawer w-full max-w-lg h-full p-6 sm:p-7 overflow-y-auto flex flex-col justify-between rounded-l-[32px]">
             <div class="space-y-6">
                 <div class="flex items-start justify-between gap-4">
@@ -513,12 +698,12 @@
 
                 <!-- Meta Grid -->
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="p-3 rounded-2xl bg-white/65 border border-white">
+                    <div class="p-3 rounded-2xl glass-subsurface">
                         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Zugewiesen an</div>
                         <select id="detailAssigneeSelect" onchange="changeDetailAssignee(this.value)"
                                 class="w-full bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer"></select>
                     </div>
-                    <div class="p-3 rounded-2xl bg-white/65 border border-white">
+                    <div class="p-3 rounded-2xl glass-subsurface">
                         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Fälligkeit</div>
                         <div id="detailDeadline" class="text-xs font-semibold text-slate-800 pt-0.5"></div>
                     </div>
@@ -527,14 +712,14 @@
                 <!-- Description -->
                 <div>
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Beschreibung</div>
-                    <div id="detailDesc" class="p-4 rounded-2xl bg-white/65 border border-white text-sm text-slate-700 leading-relaxed whitespace-pre-line"></div>
+                    <div id="detailDesc" class="p-4 rounded-2xl glass-subsurface text-sm text-slate-700 leading-relaxed whitespace-pre-line"></div>
                 </div>
 
-                <!-- Checklist -->
+                <!-- Checklist (Inline-Editing & Drag-Sort) -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Teilschritte (ziehen zum Sortieren)</span>
-                        <span id="detailSubStats" class="text-[11px] font-semibold text-blue-600 tabular-nums">0/0</span>
+                        <span id="detailSubStats" class="text-[11px] font-semibold text-blue-500 tabular-nums">0/0</span>
                     </div>
                     <div id="detailSubList" class="space-y-2 mb-2.5"></div>
                     <div class="flex gap-2">
@@ -543,19 +728,27 @@
                     </div>
                 </div>
 
-                <!-- Comments -->
+                <!-- Comments (Inline-Editing & @Erwähnungen) -->
                 <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Team-Notizen</div>
-                    <div id="detailComments" class="space-y-2.5 max-h-56 overflow-y-auto mb-2.5 pr-1"></div>
-                    <div class="flex gap-2">
-                        <input type="text" id="newCommentInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addComment();}" placeholder="Kommentar schreiben..." class="flex-1 px-3.5 py-2 rounded-xl text-xs liquid-input">
-                        <button onclick="addComment()" class="btn-apple-primary px-4 py-2 rounded-xl text-xs font-semibold">Senden</button>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Team-Notizen (@ zum Erwähnen)</div>
+                    <div id="detailComments" class="space-y-2.5 max-h-60 overflow-y-auto mb-2.5 pr-1"></div>
+                    <div class="relative">
+                        <!-- @Mention Popover -->
+                        <div id="mentionPopover" class="hidden absolute bottom-full left-0 mb-1.5 w-64 context-menu rounded-2xl p-1.5 z-20 max-h-44 overflow-y-auto"></div>
+                        <div class="flex gap-2">
+                            <input type="text" id="newCommentInput"
+                                   oninput="handleMentionInput(event)"
+                                   onkeydown="handleCommentKeydown(event)"
+                                   placeholder="Kommentar schreiben... (@Name)"
+                                   class="flex-1 px-3.5 py-2 rounded-xl text-xs liquid-input">
+                            <button onclick="addComment()" class="btn-apple-primary px-4 py-2 rounded-xl text-xs font-semibold">Senden</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="flex items-center justify-between pt-6 mt-6 border-t border-slate-900/10">
-                <button onclick="deleteCurrentTask()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors flex items-center gap-1.5">
+                <button onclick="deleteCurrentTask()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors flex items-center gap-1.5">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Löschen
                 </button>
                 <button onclick="editCurrentTask()" class="btn-glass px-4 py-2 rounded-xl text-xs font-semibold text-slate-800 flex items-center gap-1.5">
@@ -566,12 +759,12 @@
     </div>
 
     <!-- ==================== DRAWER: ACTIVITY REPORT ==================== -->
-    <div id="reportDrawer" class="fixed inset-0 z-50 hidden flex justify-end bg-slate-900/15 backdrop-blur-sm" onclick="if(event.target===this) closeModal('reportDrawer')">
+    <div id="reportDrawer" class="fixed inset-0 z-50 hidden flex justify-end bg-slate-900/20 backdrop-blur-sm" onclick="if(event.target===this) closeModal('reportDrawer')">
         <div class="liquid-modal animate-drawer w-full max-w-md h-full p-6 sm:p-7 overflow-y-auto rounded-l-[32px] space-y-5">
             <div class="flex items-start justify-between">
                 <div>
                     <div class="flex items-center gap-2">
-                        <i data-lucide="activity" class="w-5 h-5 text-blue-600"></i>
+                        <i data-lucide="activity" class="w-5 h-5 text-blue-500"></i>
                         <h2 class="text-lg font-bold tracking-tight text-slate-900">Aktivitäts-Report</h2>
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5">Alle letzten Änderungen im aktuellen Team</p>
@@ -586,6 +779,18 @@
         const API_URL = 'https://script.google.com/macros/s/AKfycbzCkBAVMjgoHdcd06rzea_aryh7-HcNPpSTSXH08HSLcCQgr0Neru3qr4ee0oC6AQrL/exec';
         const COLUMN_COLLAPSE_LIMIT = 4;
 
+        // Kuratierte Apple-Farbverläufe für individuelle User-Avatare
+        const AVATAR_GRADIENTS = [
+            'linear-gradient(135deg, #0A84FF, #5E5CE6)', // Apple Blue -> Indigo
+            'linear-gradient(135deg, #10B981, #0D9488)', // Emerald -> Teal
+            'linear-gradient(135deg, #F59E0B, #EA580C)', // Amber -> Orange
+            'linear-gradient(135deg, #EC4899, #E11D48)', // Pink -> Rose
+            'linear-gradient(135deg, #8B5CF6, #6D28D9)', // Violet -> Purple
+            'linear-gradient(135deg, #06B6D4, #0284C7)', // Cyan -> Sky
+            'linear-gradient(135deg, #6366F1, #3B82F6)', // Indigo -> Blue
+            'linear-gradient(135deg, #14B8A6, #059669)'  // Teal -> Green
+        ];
+
         let state = {
             user: null,
             tasks: [],
@@ -595,10 +800,19 @@
             activeTeamId: 'team-main',
             onlyMyTasks: false,
             expandedCols: { neu: false, arbeit: false, test: false, fertig: false },
+            activeQuickAddCol: null,
+            modalSubtasks: [],
+            editingSubIdx: null,
+            editingCommentIdx: null,
+            confirmDeleteTeamId: null,
+            seenMap: {},
+            localTouchedIds: new Set(),
+            mentionCandidates: [],
+            mentionSelectedIdx: 0,
+            mentionStartPos: -1,
             draggedTaskId: null,
             draggedSubIdx: null,
             detailTaskId: null,
-            // Sync-Protection State
             pendingWrites: 0,
             lastMutationAt: 0,
             syncGeneration: 0,
@@ -609,7 +823,133 @@
         let writeChain = Promise.resolve();
 
         // =========================================================================
-        // HELPERS & RACE-CONDITION-FREE SYNC ENGINE
+        // THEME: MIDNIGHT LIQUID GLASS
+        // =========================================================================
+        function initTheme() {
+            const saved = localStorage.getItem('hg_v3_theme');
+            if (saved === 'midnight') {
+                document.body.classList.add('midnight');
+            }
+            updateThemeBadge();
+        }
+
+        function toggleTheme() {
+            const isMidnight = document.body.classList.toggle('midnight');
+            localStorage.setItem('hg_v3_theme', isMidnight ? 'midnight' : 'light');
+            updateThemeBadge();
+            showToast(isMidnight ? 'Midnight Liquid Glass aktiviert' : 'Light Liquid Glass aktiviert', 'info');
+        }
+
+        function updateThemeBadge() {
+            const badge = document.getElementById('themeBadgeIcon');
+            if (!badge) return;
+            const isMidnight = document.body.classList.contains('midnight');
+            badge.innerHTML = isMidnight
+                ? '<i data-lucide="sun" class="w-2.5 h-2.5 text-amber-500"></i>'
+                : '<i data-lucide="moon" class="w-2.5 h-2.5 text-slate-700"></i>';
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // USER AVATAR IDENTITY & UNREAD TRACKING
+        // =========================================================================
+        function getUserAvatarStyle(name) {
+            if (!name || name === '?') return 'background: linear-gradient(135deg, #64748b, #475569);';
+            const clean = name.trim().toLowerCase();
+            let hash = 0;
+            for (let i = 0; i < clean.length; i++) {
+                hash = ((hash << 5) - hash) + clean.charCodeAt(i);
+                hash |= 0;
+            }
+            const grad = AVATAR_GRADIENTS[Math.abs(hash) % AVATAR_GRADIENTS.length];
+            return `background: ${grad};`;
+        }
+
+        function getSeenStorageKey() {
+            return state.user ? `hg_v3_seen_${state.user.name.toLowerCase()}` : null;
+        }
+
+        function loadSeenMap() {
+            const key = getSeenStorageKey();
+            if (!key) { state.seenMap = {}; return; }
+            try {
+                const raw = localStorage.getItem(key);
+                if (raw) {
+                    state.seenMap = JSON.parse(raw);
+                } else {
+                    // Erststart auf diesem Gerät: bestehende Tasks als gelesen markieren,
+                    // damit nur künftige Änderungen den blauen Punkt auslösen
+                    state.seenMap = {};
+                    state.tasks.forEach(t => {
+                        state.seenMap[t.id] = t.updatedAt || t.createdAt || '1';
+                    });
+                    saveSeenMap();
+                }
+            } catch (e) { state.seenMap = {}; }
+        }
+
+        function saveSeenMap() {
+            const key = getSeenStorageKey();
+            if (!key) return;
+            try { localStorage.setItem(key, JSON.stringify(state.seenMap)); } catch (e) {}
+        }
+
+        function markTaskAsRead(task) {
+            if (!task) return;
+            state.seenMap[task.id] = task.updatedAt || task.createdAt || new Date().toISOString();
+            saveSeenMap();
+        }
+
+        function isTaskUnread(task) {
+            if (!state.user) return false;
+            if (state.localTouchedIds.has(task.id)) return false;
+            const stamp = task.updatedAt || task.createdAt || '';
+            if (!stamp) return false;
+            const seenStamp = state.seenMap[task.id];
+            if (!seenStamp) {
+                // Neue Aufgabe, die nicht vom aktuellen User erstellt wurde
+                return (task.createdBy || '').toLowerCase() !== state.user.name.toLowerCase();
+            }
+            return new Date(stamp).getTime() > new Date(seenStamp).getTime();
+        }
+
+        // =========================================================================
+        // SMART DATE BADGES
+        // =========================================================================
+        function getSmartDateInfo(deadlineStr, isDone) {
+            if (!deadlineStr) return null;
+            const parts = deadlineStr.split('-').map(Number);
+            if (parts.length !== 3) return { label: formatDateShort(deadlineStr), badgeClass: 'text-slate-400' };
+
+            const target = new Date(parts[0], parts[1] - 1, parts[2]);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.round((target - today) / 86400000);
+
+            if (isDone) {
+                return { label: formatDateShort(deadlineStr), badgeClass: 'text-slate-400' };
+            }
+            if (diffDays < -1) {
+                return { label: 'Überfällig', badgeClass: 'bg-rose-500/12 text-rose-500 px-2 py-0.5 rounded-full font-semibold' };
+            }
+            if (diffDays === -1) {
+                return { label: 'Gestern', badgeClass: 'bg-rose-500/12 text-rose-500 px-2 py-0.5 rounded-full font-semibold' };
+            }
+            if (diffDays === 0) {
+                return { label: 'Heute', badgeClass: 'bg-blue-500/15 text-blue-500 px-2 py-0.5 rounded-full font-semibold' };
+            }
+            if (diffDays === 1) {
+                return { label: 'Morgen', badgeClass: 'bg-indigo-500/12 text-indigo-500 px-2 py-0.5 rounded-full font-semibold' };
+            }
+            if (diffDays <= 6) {
+                const weekday = target.toLocaleDateString('de-DE', { weekday: 'long' });
+                return { label: weekday, badgeClass: 'text-slate-500' };
+            }
+            return { label: formatDateShort(deadlineStr), badgeClass: 'text-slate-400' };
+        }
+
+        // =========================================================================
+        // STORAGE, API & RACE-CONDITION-FREE SYNC
         // =========================================================================
         async function hashPassword(str) {
             if (window.crypto && crypto.subtle) {
@@ -650,7 +990,14 @@
                     if (p.activeTeamId) state.activeTeamId = p.activeTeamId;
                     state.lastDataSignature = computeSignature(state.tasks, state.teams, state.users, state.activities);
                 }
+                loadSeenMap();
             } catch (e) {}
+        }
+
+        function touchTaskLocally(task) {
+            task.updatedAt = new Date().toISOString();
+            state.localTouchedIds.add(task.id);
+            markTaskAsRead(task);
         }
 
         function logActivityLocal(aktion, ziel) {
@@ -689,7 +1036,6 @@
             }
         }
 
-        // Alle Schreibvorgänge laufen geordnet in einer Queue und sperren das Hintergrund-Polling
         function apiPost(payload) {
             state.pendingWrites++;
             state.lastMutationAt = Date.now();
@@ -712,9 +1058,7 @@
                     return { status: 'offline' };
                 } finally {
                     state.pendingWrites = Math.max(0, state.pendingWrites - 1);
-                    if (state.pendingWrites === 0) {
-                        setSyncStatus('online');
-                    }
+                    if (state.pendingWrites === 0) setSyncStatus('online');
                 }
             });
 
@@ -723,8 +1067,6 @@
         }
 
         async function fetchAllData(silent = false) {
-            // Im Hintergrund nie abrufen, wenn Tab unsichtbar ist, gerade geschrieben wird
-            // oder in den letzten 6 Sekunden lokal etwas geändert wurde
             if (silent) {
                 if (document.hidden) return;
                 if (state.pendingWrites > 0) return;
@@ -738,10 +1080,7 @@
                 const res = await fetch(`${API_URL}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
                 const data = await res.json();
 
-                // Veraltete GET-Antwort verwerfen, falls währenddessen lokal gearbeitet wurde
-                if (state.pendingWrites > 0 || state.syncGeneration !== startGen) {
-                    return;
-                }
+                if (state.pendingWrites > 0 || state.syncGeneration !== startGen) return;
 
                 if (data.status === 'ok') {
                     const newTasks = Array.isArray(data.tasks) ? data.tasks : state.tasks;
@@ -750,9 +1089,15 @@
                     const newUsers = Array.isArray(data.users) ? data.users : state.users;
 
                     const newSig = computeSignature(newTasks, newTeams, newUsers, newActivities);
-                    const hasChanged = newSig !== state.lastDataSignature;
+                    if (newSig !== state.lastDataSignature) {
+                        // Tasks, die von außen verändert wurden, für Ungelesen-Punkt freigeben
+                        newTasks.forEach(nt => {
+                            const old = state.tasks.find(ot => ot.id === nt.id);
+                            if (old && (nt.updatedAt || '') !== (old.updatedAt || '')) {
+                                state.localTouchedIds.delete(nt.id);
+                            }
+                        });
 
-                    if (hasChanged) {
                         state.tasks = newTasks;
                         state.teams = newTeams;
                         state.activities = newActivities;
@@ -772,7 +1117,6 @@
                         }
 
                         saveCache();
-                        // Bei Hintergrund-Updates keine erneute Einblend-Animation der Karten auslösen
                         state.shouldAnimateCards = !silent;
                         renderAll();
                         if (state.detailTaskId) renderDetailDrawer();
@@ -852,6 +1196,7 @@
             if (res.status === 'ok') {
                 state.user = res.user;
                 state.activeTeamId = (res.user.joinedTeams && res.user.joinedTeams[0]) || 'team-main';
+                loadSeenMap();
                 state.shouldAnimateCards = true;
                 saveCache();
                 closeModal('authModal');
@@ -861,6 +1206,7 @@
             } else if (res.status === 'offline') {
                 state.user = { id: 'usr_local_' + Date.now(), name, role, joinedTeams: ['team-main'] };
                 state.activeTeamId = 'team-main';
+                loadSeenMap();
                 saveCache();
                 closeModal('authModal');
                 renderAll();
@@ -880,7 +1226,7 @@
         }
 
         // =========================================================================
-        // TEAMS
+        // TEAMS (OHNE BROWSER-CONFIRM)
         // =========================================================================
         function switchTeam(teamId) {
             const myIds = state.user?.joinedTeams || ['team-main'];
@@ -890,6 +1236,7 @@
                 return;
             }
             state.activeTeamId = teamId;
+            state.activeQuickAddCol = null;
             state.expandedCols = { neu: false, arbeit: false, test: false, fertig: false };
             state.shouldAnimateCards = true;
             saveCache();
@@ -904,6 +1251,7 @@
         }
 
         function openTeamModal() {
+            state.confirmDeleteTeamId = null;
             renderTeamModalList();
             document.getElementById('teamModal').classList.remove('hidden');
             lucide.createIcons();
@@ -917,18 +1265,24 @@
             list.innerHTML = myTeams.map(t => {
                 const isActive = t.id === state.activeTeamId;
                 const count = state.tasks.filter(x => x.teamId === t.id).length;
+                const isConfirming = state.confirmDeleteTeamId === t.id;
                 return `
-                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/75 border ${isActive ? 'border-blue-400/60 shadow-sm' : 'border-white'}">
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl glass-subsurface ${isActive ? 'ring-1 ring-blue-500/50' : ''}">
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-bold text-slate-900">${escapeHtml(t.name)}</span>
-                                ${isActive ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Aktiv</span>' : ''}
+                                ${isActive ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500">Aktiv</span>' : ''}
                             </div>
                             <div class="text-[11px] text-slate-500 mt-0.5 font-mono">${escapeHtml(t.code)} · ${count} Aufgaben</div>
                         </div>
                         <div class="flex items-center gap-1.5">
                             ${!isActive ? `<button onclick="switchTeam('${t.id}');closeModal('teamModal')" class="btn-glass px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-700">Öffnen</button>` : ''}
-                            ${t.id !== 'team-main' ? `<button onclick="deleteTeam('${t.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Team löschen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                            ${t.id !== 'team-main' ? (
+                                isConfirming
+                                ? `<button onclick="executeDeleteTeam('${t.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500 text-white text-[11px] font-semibold shadow-sm">Löschen?</button>
+                                   <button onclick="state.confirmDeleteTeamId=null;renderTeamModalList()" class="btn-glass px-2 py-1.5 rounded-xl text-[11px] text-slate-500">Abbr.</button>`
+                                : `<button onclick="state.confirmDeleteTeamId='${t.id}';renderTeamModalList()" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors" title="Team löschen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
+                            ) : ''}
                         </div>
                     </div>
                 `;
@@ -974,9 +1328,9 @@
             showToast(`Team "${team.name}" beigetreten`, 'success');
         }
 
-        async function deleteTeam(teamId) {
+        async function executeDeleteTeam(teamId) {
             if (teamId === 'team-main') return;
-            if (!confirm('Team und alle zugehörigen Aufgaben unwiderruflich löschen?')) return;
+            state.confirmDeleteTeamId = null;
             state.teams = state.teams.filter(t => t.id !== teamId);
             state.tasks = state.tasks.filter(t => t.teamId !== teamId);
             if (state.user) state.user.joinedTeams = state.user.joinedTeams.filter(id => id !== teamId);
@@ -990,7 +1344,69 @@
         }
 
         // =========================================================================
-        // TASKS: NUR SYSTEM-NUTZER ALS ZUWEISUNG
+        // INLINE QUICK-ADD IN SPALTEN
+        // =========================================================================
+        function activateQuickAdd(status) {
+            state.activeQuickAddCol = status;
+            renderBoard();
+            setTimeout(() => {
+                const inp = document.getElementById(`quickInput-${status}`);
+                if (inp) inp.focus();
+            }, 20);
+        }
+
+        function cancelQuickAdd() {
+            if (!state.activeQuickAddCol) return;
+            state.activeQuickAddCol = null;
+            renderBoard();
+        }
+
+        async function submitQuickAdd(e, status) {
+            e.preventDefault();
+            const inp = document.getElementById(`quickInput-${status}`);
+            const titel = inp ? inp.value.trim() : '';
+            if (!titel) {
+                cancelQuickAdd();
+                return;
+            }
+
+            const now = new Date().toISOString();
+            const assignee = state.user?.name || '';
+            const newTask = {
+                id: 'tsk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                teamId: state.activeTeamId,
+                titel,
+                beschreibung: '',
+                mitarbeiter: assignee,
+                deadline: '',
+                kategorie: 'Digital',
+                prio: 'mittel',
+                status,
+                unterpunkte: [],
+                comments: [],
+                createdBy: assignee,
+                createdAt: now,
+                updatedAt: now
+            };
+
+            state.tasks.unshift(newTask);
+            touchTaskLocally(newTask);
+            const log = logActivityLocal(`hat schnell erfasst (${statusLabel(status)})`, titel);
+            state.shouldAnimateCards = false;
+            saveCache();
+            renderBoard();
+
+            // Fokus im Inline-Feld behalten, damit man direkt die nächste Karte tippen kann
+            setTimeout(() => {
+                const nextInp = document.getElementById(`quickInput-${status}`);
+                if (nextInp) nextInp.focus();
+            }, 20);
+
+            await apiPost({ action: 'createTask', task: newTask, log });
+        }
+
+        // =========================================================================
+        // NORMAL TASK MODAL (INKL. UNTERPUNKTE ANLEGEN)
         // =========================================================================
         function populateAssigneeSelect(selectEl, currentVal) {
             const members = getRegisteredTeamMembers();
@@ -1002,13 +1418,12 @@
             selectEl.innerHTML = html;
         }
 
-        function openQuickAdd(status) { openTaskModal(null, status); }
-
         function openTaskModal(editId = null, defaultStatus = 'neu') {
             document.getElementById('taskForm').reset();
             document.getElementById('taskEditId').value = '';
             document.getElementById('taskDefaultStatus').value = defaultStatus;
             document.getElementById('taskModalTitle').textContent = editId ? 'Aufgabe bearbeiten' : 'Neue Aufgabe';
+            state.modalSubtasks = [];
 
             const sel = document.getElementById('taskAssigneeSelect');
             let defaultAssignee = state.user?.name || '';
@@ -1023,13 +1438,49 @@
                     document.getElementById('taskCategory').value = t.kategorie;
                     document.getElementById('taskPrio').value = t.prio;
                     defaultAssignee = t.mitarbeiter || '';
+                    state.modalSubtasks = (t.unterpunkte || []).map(s => ({ ...s }));
                 }
             }
 
             populateAssigneeSelect(sel, defaultAssignee);
+            renderModalSubtasks();
             document.getElementById('taskModal').classList.remove('hidden');
             setTimeout(() => document.getElementById('taskTitle').focus(), 60);
             lucide.createIcons();
+        }
+
+        function renderModalSubtasks() {
+            const list = document.getElementById('modalSubList');
+            const cnt = document.getElementById('modalSubCount');
+            cnt.textContent = state.modalSubtasks.length;
+            if (state.modalSubtasks.length === 0) {
+                list.innerHTML = '';
+                return;
+            }
+            list.innerHTML = state.modalSubtasks.map((s, i) => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl glass-subsurface text-xs">
+                    <span class="truncate text-slate-800">${escapeHtml(s.titel)}</span>
+                    <button type="button" onclick="removeModalSubtask(${i})" class="text-slate-400 hover:text-rose-500 p-0.5 shrink-0">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addModalSubtask() {
+            const inp = document.getElementById('modalSubInput');
+            const text = inp.value.trim();
+            if (!text) return;
+            state.modalSubtasks.push({ titel: text, done: false });
+            inp.value = '';
+            renderModalSubtasks();
+            inp.focus();
+        }
+
+        function removeModalSubtask(idx) {
+            state.modalSubtasks.splice(idx, 1);
+            renderModalSubtasks();
         }
 
         async function saveTaskForm(e) {
@@ -1037,6 +1488,10 @@
             const editId = document.getElementById('taskEditId').value;
             const titel = document.getElementById('taskTitle').value.trim();
             if (!titel) return;
+
+            // Falls noch Text im Teilschritt-Feld steht, automatisch mit übernehmen
+            const pendingSub = document.getElementById('modalSubInput')?.value.trim();
+            if (pendingSub) state.modalSubtasks.push({ titel: pendingSub, done: false });
 
             const mitarbeiter = document.getElementById('taskAssigneeSelect').value;
 
@@ -1046,7 +1501,8 @@
                 mitarbeiter,
                 deadline: document.getElementById('taskDeadline').value,
                 kategorie: document.getElementById('taskCategory').value,
-                prio: document.getElementById('taskPrio').value
+                prio: document.getElementById('taskPrio').value,
+                unterpunkte: state.modalSubtasks
             };
 
             closeModal('taskModal');
@@ -1055,7 +1511,8 @@
             if (editId) {
                 const idx = state.tasks.findIndex(t => t.id === editId);
                 if (idx !== -1) {
-                    state.tasks[idx] = { ...state.tasks[idx], ...payloadFields, updatedAt: new Date().toISOString() };
+                    state.tasks[idx] = { ...state.tasks[idx], ...payloadFields };
+                    touchTaskLocally(state.tasks[idx]);
                     const log = logActivityLocal('hat Aufgabe bearbeitet', titel);
                     saveCache();
                     renderBoard();
@@ -1070,13 +1527,13 @@
                     teamId: state.activeTeamId,
                     ...payloadFields,
                     status: document.getElementById('taskDefaultStatus').value || 'neu',
-                    unterpunkte: [],
                     comments: [],
                     createdBy: state.user?.name || '',
                     createdAt: now,
                     updatedAt: now
                 };
                 state.tasks.unshift(newTask);
+                touchTaskLocally(newTask);
                 const log = logActivityLocal(mitarbeiter ? `hat erstellt & ${mitarbeiter} zugewiesen` : 'hat Aufgabe erstellt', titel);
                 saveCache();
                 renderBoard();
@@ -1085,8 +1542,137 @@
             }
         }
 
-        // Drag & Drop für Karten
+        // =========================================================================
+        // RIGHT-CLICK CONTEXT MENU ON CARDS
+        // =========================================================================
+        function openCardContextMenu(e, taskId) {
+            e.preventDefault();
+            e.stopPropagation();
+            const t = state.tasks.find(x => x.id === taskId);
+            if (!t) return;
+
+            const menu = document.getElementById('cardContextMenu');
+            const members = getRegisteredTeamMembers();
+            const statuses = [
+                { id: 'neu', label: 'Offen', dot: 'bg-slate-400' },
+                { id: 'arbeit', label: 'In Arbeit', dot: 'bg-blue-500' },
+                { id: 'test', label: 'Zur Prüfung', dot: 'bg-amber-500' },
+                { id: 'fertig', label: 'Erledigt', dot: 'bg-emerald-500' }
+            ];
+            const prios = [
+                { id: 'hoch', label: 'Hoch', dot: 'bg-rose-500' },
+                { id: 'mittel', label: 'Mittel', dot: 'bg-amber-400' },
+                { id: 'niedrig', label: 'Niedrig', dot: 'bg-emerald-500' }
+            ];
+
+            menu.innerHTML = `
+                <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Status</div>
+                ${statuses.map(s => `
+                    <button onclick="ctxChangeStatus('${t.id}', '${s.id}')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-blue-500/10 text-slate-800 transition-colors">
+                        <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full ${s.dot}"></span>${s.label}</span>
+                        ${t.status === s.id ? '<i data-lucide="check" class="w-3.5 h-3.5 text-blue-500"></i>' : ''}
+                    </button>
+                `).join('')}
+
+                <div class="my-1.5 border-t border-slate-900/10"></div>
+                <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Priorität</div>
+                <div class="grid grid-cols-3 gap-1 px-1">
+                    ${prios.map(p => `
+                        <button onclick="ctxChangePrio('${t.id}', '${p.id}')" class="flex items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-medium ${t.prio === p.id ? 'bg-blue-500/15 text-blue-500 font-semibold' : 'hover:bg-slate-900/5 text-slate-700'}">
+                            <span class="w-1.5 h-1.5 rounded-full ${p.dot}"></span>${p.label}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div class="my-1.5 border-t border-slate-900/10"></div>
+                <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Zuweisen an</div>
+                <div class="max-h-32 overflow-y-auto">
+                    <button onclick="ctxChangeAssignee('${t.id}', '')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-blue-500/10 text-slate-500 transition-colors">
+                        <span>Nicht zugewiesen</span>
+                        ${!t.mitarbeiter ? '<i data-lucide="check" class="w-3.5 h-3.5 text-blue-500"></i>' : ''}
+                    </button>
+                    ${members.map(u => `
+                        <button onclick="ctxChangeAssignee('${t.id}', '${escapeHtmlAttr(u.name)}')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-blue-500/10 text-slate-800 transition-colors">
+                            <span class="flex items-center gap-2 truncate">
+                                <span class="w-4 h-4 rounded-full text-white text-[9px] font-bold flex items-center justify-center shrink-0" style="${getUserAvatarStyle(u.name)}">${escapeHtml(u.name.charAt(0).toUpperCase())}</span>
+                                <span class="truncate">${escapeHtml(u.name)}</span>
+                            </span>
+                            ${t.mitarbeiter === u.name ? '<i data-lucide="check" class="w-3.5 h-3.5 text-blue-500 shrink-0"></i>' : ''}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div class="my-1.5 border-t border-slate-900/10"></div>
+                <button onclick="closeContextMenu();openTaskModal('${t.id}')" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-slate-900/5 text-slate-800 transition-colors">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-400"></i> Bearbeiten
+                </button>
+                <button onclick="closeContextMenu();deleteTaskById('${t.id}')" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-rose-500/10 text-rose-500 transition-colors">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Löschen
+                </button>
+            `;
+
+            menu.classList.remove('hidden');
+            lucide.createIcons();
+
+            // Viewport-Clamping
+            const rect = menu.getBoundingClientRect();
+            const x = Math.min(e.clientX, window.innerWidth - rect.width - 12);
+            const y = Math.min(e.clientY, window.innerHeight - rect.height - 12);
+            menu.style.left = Math.max(8, x) + 'px';
+            menu.style.top = Math.max(8, y) + 'px';
+        }
+
+        function closeContextMenu() {
+            document.getElementById('cardContextMenu')?.classList.add('hidden');
+        }
+
+        async function ctxChangeStatus(id, newStatus) {
+            closeContextMenu();
+            const t = state.tasks.find(x => x.id === id);
+            if (!t || t.status === newStatus) return;
+            t.status = newStatus;
+            touchTaskLocally(t);
+            const log = logActivityLocal(`hat nach "${statusLabel(newStatus)}" verschoben`, t.titel);
+            state.shouldAnimateCards = false;
+            saveCache();
+            renderBoard();
+            if (state.detailTaskId === id) renderDetailDrawer();
+            await apiPost({ action: 'updateTask', task: t, log });
+        }
+
+        async function ctxChangePrio(id, newPrio) {
+            closeContextMenu();
+            const t = state.tasks.find(x => x.id === id);
+            if (!t || t.prio === newPrio) return;
+            t.prio = newPrio;
+            touchTaskLocally(t);
+            state.shouldAnimateCards = false;
+            saveCache();
+            renderBoard();
+            if (state.detailTaskId === id) renderDetailDrawer();
+            await apiPost({ action: 'updateTask', task: t });
+        }
+
+        async function ctxChangeAssignee(id, newName) {
+            closeContextMenu();
+            const t = state.tasks.find(x => x.id === id);
+            if (!t || t.mitarbeiter === newName) return;
+            t.mitarbeiter = newName;
+            touchTaskLocally(t);
+            const log = logActivityLocal(newName ? `hat ${newName} zugewiesen` : 'hat Zuweisung entfernt', t.titel);
+            state.shouldAnimateCards = false;
+            saveCache();
+            renderBoard();
+            if (state.detailTaskId === id) renderDetailDrawer();
+            showToast(newName ? `Zugewiesen an ${newName}` : 'Zuweisung entfernt', 'success');
+            await apiPost({ action: 'updateTask', task: t, log });
+        }
+
+        // =========================================================================
+        // DRAG & DROP FÜR KARTEN
+        // =========================================================================
         function onCardDragStart(e, id) {
+            closeContextMenu();
             state.draggedTaskId = id;
             e.dataTransfer.setData('text/plain', id);
             e.currentTarget.classList.add('dragging');
@@ -1142,6 +1728,8 @@
             const statusChanged = draggedTask.status !== targetStatus;
             draggedTask.status = targetStatus;
             draggedTask.updatedAt = new Date(newTs).toISOString();
+            state.localTouchedIds.add(draggedTask.id);
+            markTaskAsRead(draggedTask);
 
             const log = statusChanged ? logActivityLocal(`hat nach "${statusLabel(targetStatus)}" verschoben`, draggedTask.titel) : null;
             state.shouldAnimateCards = false;
@@ -1161,7 +1749,7 @@
             if (!task || task.status === targetStatus) return;
 
             task.status = targetStatus;
-            task.updatedAt = new Date().toISOString();
+            touchTaskLocally(task);
             const log = logActivityLocal(`hat nach "${statusLabel(targetStatus)}" verschoben`, task.titel);
             state.shouldAnimateCards = false;
             saveCache();
@@ -1174,10 +1762,21 @@
         }
 
         // =========================================================================
-        // DETAIL DRAWER
+        // DETAIL DRAWER (INLINE-EDITING & @MENTIONS)
         // =========================================================================
         function openDetailDrawer(id) {
             state.detailTaskId = id;
+            state.editingSubIdx = null;
+            state.editingCommentIdx = null;
+            hideMentionPopover();
+
+            const t = state.tasks.find(x => x.id === id);
+            if (t && isTaskUnread(t)) {
+                markTaskAsRead(t);
+                state.shouldAnimateCards = false;
+                renderBoard();
+            }
+
             renderDetailDrawer();
             document.getElementById('detailDrawer').classList.remove('hidden');
             lucide.createIcons();
@@ -1190,64 +1789,113 @@
             document.getElementById('detailTitle').textContent = t.titel;
             document.getElementById('detailCat').textContent = t.kategorie;
             document.getElementById('detailDesc').textContent = t.beschreibung || 'Keine Beschreibung hinterlegt.';
-            document.getElementById('detailDeadline').textContent = t.deadline ? formatDate(t.deadline) : 'Kein Datum';
             document.getElementById('detailStatusSelect').value = t.status;
             populateAssigneeSelect(document.getElementById('detailAssigneeSelect'), t.mitarbeiter || '');
 
+            const dateInfo = getSmartDateInfo(t.deadline, t.status === 'fertig');
+            document.getElementById('detailDeadline').innerHTML = dateInfo
+                ? `<span class="${dateInfo.badgeClass}">${escapeHtml(dateInfo.label)}</span>`
+                : 'Kein Datum';
+
             const prioEl = document.getElementById('detailPrio');
-            const prioMap = { hoch: ['Hoch', 'bg-rose-100 text-rose-700'], mittel: ['Mittel', 'bg-amber-100 text-amber-700'], niedrig: ['Niedrig', 'bg-emerald-100 text-emerald-700'] };
+            const prioMap = {
+                hoch: ['Hoch', 'bg-rose-500/15 text-rose-500'],
+                mittel: ['Mittel', 'bg-amber-500/15 text-amber-500'],
+                niedrig: ['Niedrig', 'bg-emerald-500/15 text-emerald-500']
+            };
             const [pLabel, pClass] = prioMap[t.prio] || prioMap.mittel;
             prioEl.textContent = pLabel;
             prioEl.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold ${pClass}`;
 
+            // Teilschritte (Inline-Editing + Drag-Sort)
             const subs = t.unterpunkte || [];
             document.getElementById('detailSubStats').textContent = `${subs.filter(s => s.done).length}/${subs.length}`;
             document.getElementById('detailSubList').innerHTML = subs.length === 0
                 ? '<div class="text-xs text-slate-400 py-1">Noch keine Teilschritte.</div>'
-                : subs.map((s, i) => `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/75 border border-white group transition-all"
-                         draggable="true"
-                         ondragstart="onSubDragStart(event, ${i})"
-                         ondragover="onSubDragOver(event)"
-                         ondragleave="event.currentTarget.classList.remove('sub-drop-over')"
-                         ondrop="onSubDrop(event, ${i})">
-                        <div class="flex items-center gap-2 flex-1 min-w-0">
-                            <span class="cursor-grab text-slate-300 hover:text-slate-500 shrink-0" title="Ziehen zum Verschieben"><i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i></span>
-                            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask(${i})" class="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0">
-                            <span class="text-xs truncate ${s.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(s.titel)}</span>
-                        </div>
-                        <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                            <button onclick="editSubtask(${i})" class="text-slate-400 hover:text-blue-600 p-1 rounded-lg" title="Bearbeiten"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                            <button onclick="removeSubtask(${i})" class="text-slate-400 hover:text-rose-500 p-1 rounded-lg" title="Löschen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                        </div>
-                    </div>
-                `).join('');
+                : subs.map((s, i) => {
+                    const isEditing = state.editingSubIdx === i;
+                    if (isEditing) {
+                        return `
+                            <div class="flex items-center gap-2 p-2 rounded-xl glass-subsurface ring-2 ring-blue-500/40">
+                                <input type="text" id="inlineSubEditInput" value="${escapeHtmlAttr(s.titel)}"
+                                       onkeydown="handleInlineSubKey(event, ${i})"
+                                       onblur="commitInlineSubEdit(${i})"
+                                       class="flex-1 px-2.5 py-1 rounded-lg text-xs liquid-input">
+                                <button onmousedown="event.preventDefault();commitInlineSubEdit(${i})" class="px-2.5 py-1 rounded-lg btn-apple-primary text-[11px] font-semibold">OK</button>
+                            </div>`;
+                    }
+                    return `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl glass-subsurface group transition-all"
+                             draggable="true"
+                             ondragstart="onSubDragStart(event, ${i})"
+                             ondragover="onSubDragOver(event)"
+                             ondragleave="event.currentTarget.classList.remove('sub-drop-over')"
+                             ondrop="onSubDrop(event, ${i})">
+                            <div class="flex items-center gap-2 flex-1 min-w-0">
+                                <span class="cursor-grab text-slate-400 hover:text-slate-600 shrink-0" title="Ziehen zum Verschieben"><i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i></span>
+                                <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask(${i})" class="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0">
+                                <span ondblclick="startInlineSubEdit(${i})" class="text-xs truncate cursor-text ${s.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(s.titel)}</span>
+                            </div>
+                            <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                                <button onclick="startInlineSubEdit(${i})" class="text-slate-400 hover:text-blue-500 p-1 rounded-lg" title="Bearbeiten"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                <button onclick="removeSubtask(${i})" class="text-slate-400 hover:text-rose-500 p-1 rounded-lg" title="Löschen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>`;
+                }).join('');
 
+            // Team-Notizen (Inline-Editing + @Erwähnungen + User-Avatare)
             const comments = t.comments || [];
             document.getElementById('detailComments').innerHTML = comments.length === 0
                 ? '<div class="text-xs text-slate-400 py-1">Noch keine Notizen.</div>'
-                : comments.map((c, i) => `
-                    <div class="p-3 rounded-2xl bg-white/75 border border-white space-y-1 group">
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="font-semibold text-slate-800">${escapeHtml(c.author)}</span>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-slate-400">${escapeHtml(c.time)}</span>
-                                <button onclick="editComment(${i})" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-blue-600 p-0.5 transition-opacity" title="Bearbeiten"><i data-lucide="pencil" class="w-3 h-3"></i></button>
-                                <button onclick="deleteComment(${i})" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 p-0.5 transition-opacity" title="Löschen"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                : comments.map((c, i) => {
+                    const isEditing = state.editingCommentIdx === i;
+                    const authorInit = (c.author || '?').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+                    if (isEditing) {
+                        return `
+                            <div class="p-3 rounded-2xl glass-subsurface ring-2 ring-blue-500/40 space-y-2">
+                                <textarea id="inlineCommentEditInput" rows="2"
+                                          onkeydown="if(event.key==='Escape'){cancelInlineCommentEdit();}if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();commitInlineCommentEdit(${i});}"
+                                          class="w-full px-3 py-1.5 rounded-xl text-xs liquid-input resize-none">${escapeHtml(c.text)}</textarea>
+                                <div class="flex justify-end gap-1.5">
+                                    <button onclick="cancelInlineCommentEdit()" class="btn-glass px-2.5 py-1 rounded-lg text-[11px] font-medium">Abbrechen</button>
+                                    <button onclick="commitInlineCommentEdit(${i})" class="btn-apple-primary px-3 py-1 rounded-lg text-[11px] font-semibold">Speichern</button>
+                                </div>
+                            </div>`;
+                    }
+                    return `
+                        <div class="p-3 rounded-2xl glass-subsurface space-y-1.5 group">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-full text-white text-[9px] font-bold flex items-center justify-center shrink-0" style="${getUserAvatarStyle(c.author)}">${escapeHtml(authorInit)}</span>
+                                    <span class="font-semibold text-slate-800">${escapeHtml(c.author)}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-slate-400">${escapeHtml(c.time)}</span>
+                                    <button onclick="startInlineCommentEdit(${i})" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-blue-500 p-0.5 transition-opacity" title="Bearbeiten"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                                    <button onclick="deleteComment(${i})" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 p-0.5 transition-opacity" title="Löschen"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                                </div>
                             </div>
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(c.text)}</p>
-                    </div>
-                `).join('');
+                            <p class="text-xs text-slate-600 leading-relaxed pl-7">${formatCommentWithMentions(c.text)}</p>
+                        </div>`;
+                }).join('');
 
             lucide.createIcons();
+
+            if (state.editingSubIdx !== null) {
+                const inp = document.getElementById('inlineSubEditInput');
+                if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+            }
+            if (state.editingCommentIdx !== null) {
+                const ta = document.getElementById('inlineCommentEditInput');
+                if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+            }
         }
 
         async function changeDetailStatus(newStatus) {
             const t = state.tasks.find(x => x.id === state.detailTaskId);
             if (!t) return;
             t.status = newStatus;
-            t.updatedAt = new Date().toISOString();
+            touchTaskLocally(t);
             const log = logActivityLocal(`hat nach "${statusLabel(newStatus)}" verschoben`, t.titel);
             state.shouldAnimateCards = false;
             saveCache();
@@ -1259,7 +1907,7 @@
             const t = state.tasks.find(x => x.id === state.detailTaskId);
             if (!t) return;
             t.mitarbeiter = newName;
-            t.updatedAt = new Date().toISOString();
+            touchTaskLocally(t);
             const log = logActivityLocal(newName ? `hat ${newName} zugewiesen` : 'hat Zuweisung entfernt', t.titel);
             state.shouldAnimateCards = false;
             saveCache();
@@ -1268,6 +1916,7 @@
             await apiPost({ action: 'updateTask', task: t, log });
         }
 
+        // Subtasks Inline-Editing & Undo
         async function addSubtask() {
             const inp = document.getElementById('newSubInput');
             const text = inp.value.trim();
@@ -1275,7 +1924,7 @@
             if (!text || !t) return;
             t.unterpunkte = t.unterpunkte || [];
             t.unterpunkte.push({ titel: text, done: false });
-            t.updatedAt = new Date().toISOString();
+            touchTaskLocally(t);
             inp.value = '';
             state.shouldAnimateCards = false;
             saveCache();
@@ -1288,7 +1937,7 @@
             const t = state.tasks.find(x => x.id === state.detailTaskId);
             if (!t || !t.unterpunkte[idx]) return;
             t.unterpunkte[idx].done = !t.unterpunkte[idx].done;
-            t.updatedAt = new Date().toISOString();
+            touchTaskLocally(t);
             state.shouldAnimateCards = false;
             saveCache();
             renderDetailDrawer();
@@ -1296,13 +1945,33 @@
             await apiPost({ action: 'updateTask', task: t });
         }
 
-        async function editSubtask(idx) {
+        function startInlineSubEdit(idx) {
+            state.editingSubIdx = idx;
+            renderDetailDrawer();
+        }
+
+        function handleInlineSubKey(e, idx) {
+            if (e.key === 'Escape') {
+                state.editingSubIdx = null;
+                renderDetailDrawer();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                commitInlineSubEdit(idx);
+            }
+        }
+
+        async function commitInlineSubEdit(idx) {
+            if (state.editingSubIdx !== idx) return;
+            const inp = document.getElementById('inlineSubEditInput');
+            const newVal = inp ? inp.value.trim() : '';
+            state.editingSubIdx = null;
+
             const t = state.tasks.find(x => x.id === state.detailTaskId);
-            if (!t || !t.unterpunkte[idx]) return;
-            const updated = prompt('Teilschritt bearbeiten:', t.unterpunkte[idx].titel);
-            if (updated === null || !updated.trim()) return;
-            t.unterpunkte[idx].titel = updated.trim();
-            t.updatedAt = new Date().toISOString();
+            if (!t || !t.unterpunkte[idx]) { renderDetailDrawer(); return; }
+            if (!newVal || newVal === t.unterpunkte[idx].titel) { renderDetailDrawer(); return; }
+
+            t.unterpunkte[idx].titel = newVal;
+            touchTaskLocally(t);
             state.shouldAnimateCards = false;
             saveCache();
             renderDetailDrawer();
@@ -1312,13 +1981,26 @@
 
         async function removeSubtask(idx) {
             const t = state.tasks.find(x => x.id === state.detailTaskId);
-            if (!t) return;
-            t.unterpunkte.splice(idx, 1);
-            t.updatedAt = new Date().toISOString();
+            if (!t || !t.unterpunkte[idx]) return;
+            const [removed] = t.unterpunkte.splice(idx, 1);
+            const taskId = t.id;
+            touchTaskLocally(t);
             state.shouldAnimateCards = false;
             saveCache();
             renderDetailDrawer();
             renderBoard();
+
+            showUndoToast('Teilschritt gelöscht', async () => {
+                const target = state.tasks.find(x => x.id === taskId);
+                if (!target) return;
+                target.unterpunkte.splice(idx, 0, removed);
+                touchTaskLocally(target);
+                saveCache();
+                if (state.detailTaskId === taskId) renderDetailDrawer();
+                renderBoard();
+                await apiPost({ action: 'updateTask', task: target });
+            });
+
             await apiPost({ action: 'updateTask', task: t });
         }
 
@@ -1340,13 +2022,124 @@
             const [moved] = t.unterpunkte.splice(fromIdx, 1);
             t.unterpunkte.splice(targetIdx, 0, moved);
             state.draggedSubIdx = null;
-            t.updatedAt = new Date().toISOString();
+            touchTaskLocally(t);
             saveCache();
             renderDetailDrawer();
             await apiPost({ action: 'updateTask', task: t });
         }
 
+        // =========================================================================
+        // @MENTIONS & INLINE COMMENT EDITING
+        // =========================================================================
+        function handleMentionInput(e) {
+            const inp = e.target;
+            const pos = inp.selectionStart || 0;
+            const before = inp.value.slice(0, pos);
+            const match = before.match(/(?:^|\s)@([^\s@]*)$/);
+
+            if (!match) {
+                hideMentionPopover();
+                return;
+            }
+
+            const query = match[1].toLowerCase();
+            const members = getRegisteredTeamMembers().filter(u => u.name.toLowerCase().includes(query));
+            if (members.length === 0) {
+                hideMentionPopover();
+                return;
+            }
+
+            state.mentionCandidates = members;
+            state.mentionSelectedIdx = 0;
+            state.mentionStartPos = before.lastIndexOf('@');
+            renderMentionPopover();
+        }
+
+        function renderMentionPopover() {
+            const pop = document.getElementById('mentionPopover');
+            if (!pop || state.mentionCandidates.length === 0) return;
+            pop.classList.remove('hidden');
+            pop.innerHTML = state.mentionCandidates.map((u, idx) => `
+                <button type="button"
+                        onmousedown="event.preventDefault();insertMention('${escapeHtmlAttr(u.name)}')"
+                        class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-left text-xs transition-colors ${idx === state.mentionSelectedIdx ? 'bg-blue-500/15 text-blue-500 font-semibold' : 'text-slate-800 hover:bg-slate-900/5'}">
+                    <span class="w-5 h-5 rounded-full text-white text-[9px] font-bold flex items-center justify-center shrink-0" style="${getUserAvatarStyle(u.name)}">${escapeHtml(u.name.charAt(0).toUpperCase())}</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="truncate">${escapeHtml(u.name)}</div>
+                        ${u.role ? `<div class="text-[10px] text-slate-400 truncate">${escapeHtml(u.role)}</div>` : ''}
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function hideMentionPopover() {
+            state.mentionCandidates = [];
+            state.mentionStartPos = -1;
+            document.getElementById('mentionPopover')?.classList.add('hidden');
+        }
+
+        function insertMention(name) {
+            const inp = document.getElementById('newCommentInput');
+            if (!inp || state.mentionStartPos === -1) return;
+            const pos = inp.selectionStart || inp.value.length;
+            const before = inp.value.slice(0, state.mentionStartPos);
+            const after = inp.value.slice(pos);
+            const inserted = `@${name} `;
+            inp.value = before + inserted + after;
+            const newCursor = (before + inserted).length;
+            inp.focus();
+            inp.setSelectionRange(newCursor, newCursor);
+            hideMentionPopover();
+        }
+
+        function handleCommentKeydown(e) {
+            const pop = document.getElementById('mentionPopover');
+            const isOpen = pop && !pop.classList.contains('hidden') && state.mentionCandidates.length > 0;
+
+            if (isOpen) {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    state.mentionSelectedIdx = (state.mentionSelectedIdx + 1) % state.mentionCandidates.length;
+                    renderMentionPopover();
+                    return;
+                }
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    state.mentionSelectedIdx = (state.mentionSelectedIdx - 1 + state.mentionCandidates.length) % state.mentionCandidates.length;
+                    renderMentionPopover();
+                    return;
+                }
+                if (e.key === 'Enter' || e.key === 'Tab') {
+                    e.preventDefault();
+                    insertMention(state.mentionCandidates[state.mentionSelectedIdx].name);
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    hideMentionPopover();
+                    return;
+                }
+            }
+
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addComment();
+            }
+        }
+
+        function formatCommentWithMentions(rawText) {
+            let safe = escapeHtml(rawText);
+            const members = getRegisteredTeamMembers().sort((a, b) => b.name.length - a.name.length);
+            members.forEach(u => {
+                const escapedName = escapeHtml(u.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const re = new RegExp(`(@${escapedName})(?=\\s|$|[.,!?;:])`, 'gi');
+                safe = safe.replace(re, '<span class="inline-flex items-center px-1.5 py-0.2 rounded-md bg-blue-500/15 text-blue-500 font-semibold">$1</span>');
+            });
+            return safe;
+        }
+
         async function addComment() {
+            hideMentionPopover();
             const inp = document.getElementById('newCommentInput');
             const text = inp.value.trim();
             const t = state.tasks.find(x => x.id === state.detailTaskId);
@@ -1357,7 +2150,7 @@
                 text,
                 time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
             });
-            t.updatedAt = new Date().toISOString();
+            touchTaskLocally(t);
             inp.value = '';
             const log = logActivityLocal('hat kommentiert bei', t.titel);
             state.shouldAnimateCards = false;
@@ -1367,13 +2160,24 @@
             await apiPost({ action: 'updateTask', task: t, log });
         }
 
-        async function editComment(idx) {
+        function startInlineCommentEdit(idx) {
+            state.editingCommentIdx = idx;
+            renderDetailDrawer();
+        }
+
+        function cancelInlineCommentEdit() {
+            state.editingCommentIdx = null;
+            renderDetailDrawer();
+        }
+
+        async function commitInlineCommentEdit(idx) {
+            const ta = document.getElementById('inlineCommentEditInput');
+            const newText = ta ? ta.value.trim() : '';
+            state.editingCommentIdx = null;
             const t = state.tasks.find(x => x.id === state.detailTaskId);
-            if (!t || !t.comments[idx]) return;
-            const updated = prompt('Notiz bearbeiten:', t.comments[idx].text);
-            if (updated === null || !updated.trim()) return;
-            t.comments[idx].text = updated.trim();
-            t.updatedAt = new Date().toISOString();
+            if (!t || !t.comments[idx] || !newText) { renderDetailDrawer(); return; }
+            t.comments[idx].text = newText;
+            touchTaskLocally(t);
             saveCache();
             renderDetailDrawer();
             await apiPost({ action: 'updateTask', task: t });
@@ -1382,12 +2186,25 @@
         async function deleteComment(idx) {
             const t = state.tasks.find(x => x.id === state.detailTaskId);
             if (!t || !t.comments[idx]) return;
-            t.comments.splice(idx, 1);
-            t.updatedAt = new Date().toISOString();
+            const [removed] = t.comments.splice(idx, 1);
+            const taskId = t.id;
+            touchTaskLocally(t);
             state.shouldAnimateCards = false;
             saveCache();
             renderDetailDrawer();
             renderBoard();
+
+            showUndoToast('Notiz gelöscht', async () => {
+                const target = state.tasks.find(x => x.id === taskId);
+                if (!target) return;
+                target.comments.splice(idx, 0, removed);
+                touchTaskLocally(target);
+                saveCache();
+                if (state.detailTaskId === taskId) renderDetailDrawer();
+                renderBoard();
+                await apiPost({ action: 'updateTask', task: target });
+            });
+
             await apiPost({ action: 'updateTask', task: t });
         }
 
@@ -1397,17 +2214,30 @@
             openTaskModal(id);
         }
 
-        async function deleteCurrentTask() {
+        function deleteCurrentTask() {
             const id = state.detailTaskId;
-            const t = state.tasks.find(x => x.id === id);
             if (!id) return;
             closeModal('detailDrawer');
-            state.tasks = state.tasks.filter(x => x.id !== id);
-            const log = logActivityLocal('hat Aufgabe gelöscht', t ? t.titel : '');
+            deleteTaskById(id);
+        }
+
+        async function deleteTaskById(id) {
+            const idx = state.tasks.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            const [removedTask] = state.tasks.splice(idx, 1);
+            const log = logActivityLocal('hat Aufgabe gelöscht', removedTask.titel);
             state.shouldAnimateCards = false;
             saveCache();
             renderBoard();
-            showToast('Aufgabe gelöscht', 'info');
+
+            showUndoToast(`„${removedTask.titel}“ gelöscht`, async () => {
+                state.tasks.splice(Math.min(idx, state.tasks.length), 0, removedTask);
+                touchTaskLocally(removedTask);
+                saveCache();
+                renderBoard();
+                await apiPost({ action: 'createTask', task: removedTask });
+            });
+
             await apiPost({ action: 'deleteTask', taskId: id, teamId: state.activeTeamId, log });
         }
 
@@ -1419,11 +2249,11 @@
             const teamActs = state.activities.filter(a => (a.teamId || 'team-main') === state.activeTeamId);
 
             if (teamActs.length === 0) {
-                list.innerHTML = `<div class="p-6 rounded-2xl bg-white/60 border border-white text-center text-xs text-slate-400">Noch keine Aktivitäten in diesem Team aufgezeichnet.</div>`;
+                list.innerHTML = `<div class="p-6 rounded-2xl glass-subsurface text-center text-xs text-slate-400">Noch keine Aktivitäten in diesem Team aufgezeichnet.</div>`;
             } else {
                 list.innerHTML = teamActs.map(a => `
-                    <div class="p-3.5 rounded-2xl bg-white/75 border border-white flex items-start gap-3">
-                        <div class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <div class="p-3.5 rounded-2xl glass-subsurface flex items-start gap-3">
+                        <div class="w-7 h-7 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm" style="${getUserAvatarStyle(a.user)}">
                             ${escapeHtml((a.user || '?').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase())}
                         </div>
                         <div class="min-w-0 flex-1">
@@ -1457,10 +2287,12 @@
             const rl = document.getElementById('userRoleNav');
             if (state.user) {
                 av.textContent = state.user.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+                av.setAttribute('style', getUserAvatarStyle(state.user.name));
                 nm.textContent = state.user.name;
                 rl.textContent = state.user.role;
             } else {
                 av.textContent = '?';
+                av.setAttribute('style', getUserAvatarStyle('?'));
                 nm.textContent = 'Anmelden';
                 rl.textContent = 'Gesperrt';
             }
@@ -1529,6 +2361,7 @@
             Object.keys(cols).forEach(st => {
                 const container = document.getElementById('col-' + st);
                 const wrap = document.getElementById('collapse-' + st);
+                const qaWrap = document.getElementById('quickadd-' + st);
                 document.getElementById('count-' + st).textContent = cols[st].length;
 
                 let itemsToShow = cols[st];
@@ -1538,7 +2371,7 @@
                     if (!isExpanded) itemsToShow = cols[st].slice(0, COLUMN_COLLAPSE_LIMIT);
                     wrap.classList.remove('hidden');
                     wrap.innerHTML = `
-                        <button onclick="toggleColCollapse('${st}')" class="w-full py-2 rounded-xl bg-white/65 hover:bg-white border border-white text-xs font-semibold text-slate-600 transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                        <button onclick="toggleColCollapse('${st}')" class="w-full py-2 rounded-xl glass-subsurface hover:bg-white text-xs font-semibold text-slate-600 transition-all flex items-center justify-center gap-1.5 shadow-sm">
                             <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
                             <span>${isExpanded ? 'Weniger anzeigen' : `+ ${hiddenCount} weitere anzeigen`}</span>
                         </button>`;
@@ -1551,6 +2384,29 @@
                     container.innerHTML = `<div class="h-28 rounded-2xl border border-dashed border-slate-900/10 flex flex-col items-center justify-center text-slate-400 text-xs"><span>Keine Aufgaben</span></div>`;
                 } else {
                     container.innerHTML = itemsToShow.map((t, idx) => renderCard(t, idx, st)).join('');
+                }
+
+                // Inline Quick-Add Bereich
+                if (state.activeQuickAddCol === st) {
+                    qaWrap.innerHTML = `
+                        <form onsubmit="submitQuickAdd(event, '${st}')" class="liquid-card rounded-2xl p-3 space-y-2.5 ring-2 ring-blue-500/40">
+                            <input type="text" id="quickInput-${st}"
+                                   onkeydown="if(event.key==='Escape'){event.preventDefault();cancelQuickAdd();}"
+                                   placeholder="Aufgabentitel eingeben..."
+                                   class="w-full px-3 py-2 rounded-xl text-xs text-slate-900 liquid-input">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] text-slate-400">Enter zum Speichern · Esc</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="cancelQuickAdd()" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:bg-slate-900/5">Fertig</button>
+                                    <button type="submit" class="btn-apple-primary px-3 py-1 rounded-lg text-[11px] font-semibold">Hinzufügen</button>
+                                </div>
+                            </div>
+                        </form>`;
+                } else {
+                    qaWrap.innerHTML = `
+                        <button onclick="activateQuickAdd('${st}')" class="w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Schnell hinzufügen
+                        </button>`;
                 }
             });
 
@@ -1574,13 +2430,14 @@
             const subs = t.unterpunkte || [];
             const doneSubs = subs.filter(s => s.done).length;
             const commentsCount = (t.comments || []).length;
-            const isOverdue = t.deadline && t.status !== 'fertig' && new Date(t.deadline) < new Date(new Date().toDateString());
+            const dateInfo = getSmartDateInfo(t.deadline, t.status === 'fertig');
+            const unread = isTaskUnread(t);
             const initials = (t.mitarbeiter || '?').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
             const animClass = state.shouldAnimateCards ? 'animate-card' : '';
             const animStyle = state.shouldAnimateCards ? `style="animation-delay: ${Math.min(idx * 30, 180)}ms"` : '';
 
             return `
-                <article class="liquid-card ${animClass} rounded-2xl p-4 cursor-pointer space-y-3"
+                <article class="liquid-card ${animClass} rounded-2xl p-4 cursor-pointer space-y-3 relative"
                          ${animStyle}
                          draggable="true"
                          ondragstart="onCardDragStart(event, '${t.id}')"
@@ -1588,10 +2445,14 @@
                          ondragover="onCardDragOver(event, '${t.id}')"
                          ondragleave="onCardDragLeave(event)"
                          ondrop="onCardDrop(event, '${t.id}', '${status}')"
+                         oncontextmenu="openCardContextMenu(event, '${t.id}')"
                          onclick="openDetailDrawer('${t.id}')">
                     
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-medium text-slate-500 bg-slate-900/[0.04] px-2.5 py-0.5 rounded-full">${escapeHtml(t.kategorie || 'Digital')}</span>
+                        <div class="flex items-center gap-1.5">
+                            ${unread ? '<span class="w-2 h-2 rounded-full bg-[#0A84FF] shadow-[0_0_8px_rgba(10,132,255,0.75)] shrink-0" title="Neu oder aktualisiert"></span>' : ''}
+                            <span class="text-[11px] font-medium text-slate-500 bg-slate-900/[0.04] px-2.5 py-0.5 rounded-full">${escapeHtml(t.kategorie || 'Digital')}</span>
+                        </div>
                         <span class="w-2 h-2 rounded-full ${prioDot}" title="Priorität: ${t.prio}"></span>
                     </div>
 
@@ -1610,13 +2471,15 @@
                     ` : ''}
 
                     <div class="flex items-center justify-between pt-1 border-t border-slate-900/[0.05]">
-                        <div class="flex items-center gap-2">
-                            <div class="w-6 h-6 rounded-full bg-slate-900/[0.07] text-slate-700 text-[10px] font-bold flex items-center justify-center" title="${escapeHtml(t.mitarbeiter || 'Nicht zugewiesen')}">${escapeHtml(initials)}</div>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-xs"
+                                 style="${getUserAvatarStyle(t.mitarbeiter)}"
+                                 title="${escapeHtml(t.mitarbeiter || 'Nicht zugewiesen')}">${escapeHtml(initials)}</div>
                             <span class="text-[11px] font-medium text-slate-500 truncate max-w-[95px]">${escapeHtml(t.mitarbeiter || 'Offen')}</span>
                         </div>
-                        <div class="flex items-center gap-2.5 text-[11px] font-medium ${isOverdue ? 'text-rose-600' : 'text-slate-400'}">
-                            ${commentsCount > 0 ? `<span class="flex items-center gap-0.5"><i data-lucide="message-circle" class="w-3 h-3"></i>${commentsCount}</span>` : ''}
-                            ${t.deadline ? `<span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i>${formatDateShort(t.deadline)}</span>` : ''}
+                        <div class="flex items-center gap-2 text-[11px] font-medium shrink-0">
+                            ${commentsCount > 0 ? `<span class="flex items-center gap-0.5 text-slate-400"><i data-lucide="message-circle" class="w-3 h-3"></i>${commentsCount}</span>` : ''}
+                            ${dateInfo ? `<span class="flex items-center gap-1 ${dateInfo.badgeClass}"><i data-lucide="calendar" class="w-3 h-3"></i>${escapeHtml(dateInfo.label)}</span>` : ''}
                         </div>
                     </div>
                 </article>
@@ -1624,20 +2487,26 @@
         }
 
         // =========================================================================
-        // UTILITIES & SHORTCUTS
+        // UTILITIES, UNDO TOASTS & SHORTCUTS
         // =========================================================================
         function closeModal(id) {
             document.getElementById(id).classList.add('hidden');
-            if (id === 'detailDrawer') state.detailTaskId = null;
+            if (id === 'detailDrawer') {
+                state.detailTaskId = null;
+                state.editingSubIdx = null;
+                state.editingCommentIdx = null;
+                hideMentionPopover();
+            }
         }
 
         function escapeHtml(str) {
             return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
         }
 
-        function formatDate(iso) {
-            try { return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch { return iso; }
+        function escapeHtmlAttr(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
         }
+
         function formatDateShort(iso) {
             try { return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'short' }); } catch { return iso; }
         }
@@ -1660,9 +2529,44 @@
             }, 2800);
         }
 
+        function showUndoToast(msg, onUndo) {
+            const c = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            let undone = false;
+            el.className = 'liquid-modal pl-4 pr-2.5 py-2 rounded-full text-xs font-semibold text-slate-800 flex items-center gap-3 shadow-lg pointer-events-auto animate-modal';
+            el.innerHTML = `
+                <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span>${escapeHtml(msg)}</span></span>
+                <button type="button" class="px-2.5 py-1 rounded-full bg-blue-500/15 hover:bg-blue-500/25 text-blue-500 font-bold text-[11px] transition-colors">Rückgängig</button>
+            `;
+            el.querySelector('button').onclick = () => {
+                if (undone) return;
+                undone = true;
+                el.remove();
+                onUndo();
+                showToast('Wiederhergestellt', 'success');
+            };
+            c.appendChild(el);
+            setTimeout(() => {
+                if (undone) return;
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                el.style.transition = 'all 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 5000);
+        }
+
+        document.addEventListener('click', e => {
+            const menu = document.getElementById('cardContextMenu');
+            if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target)) {
+                closeContextMenu();
+            }
+        });
+
         document.addEventListener('keydown', e => {
             const tag = document.activeElement?.tagName;
             if (e.key === 'Escape') {
+                closeContextMenu();
+                if (state.activeQuickAddCol) { cancelQuickAdd(); return; }
                 ['taskModal', 'teamModal', 'detailDrawer', 'reportDrawer'].forEach(closeModal);
                 if (state.user) closeModal('authModal');
             }
@@ -1671,14 +2575,12 @@
             else if (e.key === '/') { e.preventDefault(); document.getElementById('searchInput').focus(); }
         });
 
-        // Sofort lautlos abgleichen, sobald der Tab wieder aktiv wird
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && state.user) {
-                fetchAllData(true);
-            }
+            if (!document.hidden && state.user) fetchAllData(true);
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
             loadCache();
             renderAll();
             lucide.createIcons();
