@@ -519,7 +519,7 @@
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </div>
                     <h2 class="text-xl font-bold tracking-tight text-slate-900">Willkommen im Teamboard</h2>
-                    <p class="text-xs text-slate-500 mt-1">Melde dich an oder erstelle automatisch ein neues Profil.</p>
+                    <p class="text-xs text-slate-500 mt-1">Melde dich an. Für ein neues Profil brauchst du den Firmencode.</p>
                 </div>
                 <button id="closeAuthBtn" onclick="closeModal('authModal')" class="hidden p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -552,6 +552,10 @@
                 </div>
                 <div id="customRoleWrap" class="hidden">
                     <input type="text" id="authCustomRole" placeholder="Eigene Rolle eingeben" class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
+                </div>
+                <div>
+                    <label for="authCompanyCode" class="block text-xs font-semibold text-slate-600 mb-1.5">Firmencode (nur für ein neues Profil)</label>
+                    <input type="text" id="authCompanyCode" autocomplete="off" class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
                 </div>
                 <div class="pt-2 space-y-2.5">
                     <button type="submit" id="authSubmitBtn" class="btn-apple-primary w-full py-3 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2">
@@ -963,6 +967,7 @@
             try {
                 const u = localStorage.getItem('hg_v3_user');
                 if (u) state.user = JSON.parse(u);
+                if (!state.user?.token) { clearLocalSession(); return; }
                 const c = localStorage.getItem('hg_v3_cache');
                 if (c) {
                     const p = JSON.parse(c);
@@ -975,6 +980,19 @@
                 }
                 loadSeenMap();
             } catch (e) {}
+        }
+
+        function clearLocalSession() {
+            state.syncGeneration++;
+            state.user = null;
+            state.tasks = [];
+            state.users = [];
+            state.activities = [];
+            state.teams = state.teams.filter(t => t.id === 'team-main');
+            state.activeTeamId = 'team-main';
+            state.lastDataSignature = '';
+            localStorage.removeItem('hg_v3_user');
+            localStorage.removeItem('hg_v3_cache');
         }
 
         function touchTaskLocally(task) {
@@ -1024,17 +1042,20 @@
             state.lastMutationAt = Date.now();
             state.syncGeneration++;
             setSyncStatus('saving');
+            const token = state.user?.token;
 
             const taskPromise = writeChain.then(async () => {
                 try {
                     const res = await fetch(API_URL, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(payload),
+                        body: JSON.stringify({ ...payload, token }),
                         redirect: 'follow'
                     });
                     const data = await res.json();
                     state.lastMutationAt = Date.now();
+                    if (data.status === 'auth') handleSessionExpired(token);
+                    if (data.status === 'error') showToast(data.message || 'Speichern fehlgeschlagen', 'error');
                     return data;
                 } catch (err) {
                     console.warn('API Post Fehler:', err);
@@ -1050,6 +1071,7 @@
         }
 
         async function fetchAllData(silent = false) {
+            if (!state.user) return;
             if (silent) {
                 if (document.hidden) return;
                 if (state.pendingWrites > 0) return;
@@ -1060,11 +1082,19 @@
             if (!silent) setSyncStatus('syncing');
 
             try {
-                const res = await fetch(`${API_URL}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+                const token = state.user.token;
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'getData', token }),
+                    redirect: 'follow'
+                });
                 const data = await res.json();
 
                 if (state.pendingWrites > 0 || state.syncGeneration !== startGen) return;
 
+                if (data.status === 'auth') { handleSessionExpired(token); return; }
+                if (data.status !== 'ok') throw new Error(data.message);
                 if (data.status === 'ok') {
                     const newTasks = Array.isArray(data.tasks) ? data.tasks : state.tasks;
                     const newTeams = (Array.isArray(data.teams) && data.teams.length) ? data.teams : state.teams;
@@ -1170,41 +1200,39 @@
             btn.disabled = true;
             btn.innerHTML = '<span>Prüfe...</span>';
             const passwordHash = await hashPassword(pass);
-            const res = await apiPost({ action: 'authUser', name, role, passwordHash });
+            const res = await apiPost({ action: 'authUser', name, role, passwordHash, companyCode: document.getElementById('authCompanyCode').value });
             btn.disabled = false;
             btn.innerHTML = '<span>Anmelden / Registrieren</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
             lucide.createIcons();
 
             if (res.status === 'ok') {
-                state.user = res.user;
+                if (state.user && state.user.id !== res.user.id) clearLocalSession();
+                state.user = { ...res.user, token: res.token };
                 state.activeTeamId = (res.user.joinedTeams && res.user.joinedTeams[0]) || 'team-main';
-                loadSeenMap();
                 state.shouldAnimateCards = true;
                 saveCache();
                 closeModal('authModal');
                 renderAll();
                 showToast(res.mode === 'register' ? `Profil "${res.user.name}" erstellt` : `Willkommen zurück, ${res.user.name}`, 'success');
-                fetchAllData(false);
-            } else if (res.status === 'offline') {
-                state.user = { id: 'usr_local_' + Date.now(), name, role, joinedTeams: ['team-main'] };
-                state.activeTeamId = 'team-main';
+                await fetchAllData(false);
+                // Erst mit geladenen Aufgaben, sonst gilt auf einem neuen Gerät alles als ungelesen.
                 loadSeenMap();
-                saveCache();
-                closeModal('authModal');
-                renderAll();
-                showToast('Offline angemeldet', 'info');
-            } else {
-                showToast(res.message || 'Anmeldung fehlgeschlagen', 'error');
+                renderBoard();
+            } else if (res.status === 'offline') {
+                showToast('Keine Verbindung – Anmeldung nicht möglich', 'error');
             }
         }
 
-        function logoutUser() {
-            state.user = null;
-            state.activeTeamId = 'team-main';
-            localStorage.removeItem('hg_v3_user');
+        function logoutUser(message = 'Abgemeldet') {
+            clearLocalSession();
+            ['taskModal', 'teamModal', 'detailDrawer', 'reportDrawer'].forEach(closeModal);
             renderAll();
             openAuthModal(true);
-            showToast('Abgemeldet', 'info');
+            showToast(message, 'info');
+        }
+
+        function handleSessionExpired(token) {
+            if (state.user?.token === token) logoutUser('Sitzung abgelaufen – bitte neu anmelden');
         }
 
         // =========================================================================
@@ -1288,19 +1316,19 @@
             renderAll();
             renderTeamModalList();
             showToast(`Team "${name}" erstellt (${code})`, 'success');
-            await apiPost({ action: 'createTeam', team: newTeam, userId: state.user?.id, joinedTeams: state.user?.joinedTeams });
+            await apiPost({ action: 'createTeam', team: newTeam });
         }
 
         async function joinTeamByCode() {
             const input = document.getElementById('joinCodeInput');
             const code = input.value.trim().toUpperCase();
             if (!code) return;
-            const team = state.teams.find(t => (t.code || '').toUpperCase() === code);
-            if (!team) { showToast(`Kein Team mit Code "${code}" gefunden`, 'error'); return; }
-            if (state.user && !state.user.joinedTeams.includes(team.id)) {
-                state.user.joinedTeams.push(team.id);
-                await apiPost({ action: 'updateUserTeams', userId: state.user.id, joinedTeams: state.user.joinedTeams });
-            }
+            const res = await apiPost({ action: 'joinTeam', code });
+            if (res.status === 'offline') showToast('Keine Verbindung – bitte erneut versuchen', 'error');
+            if (res.status !== 'ok' || !state.user) return;
+            const team = res.team;
+            state.user.joinedTeams = res.joinedTeams;
+            if (!state.teams.some(t => t.id === team.id)) state.teams.push(team);
             input.value = '';
             state.activeTeamId = team.id;
             state.shouldAnimateCards = true;
@@ -1308,6 +1336,7 @@
             renderAll();
             closeModal('teamModal');
             showToast(`Team "${team.name}" beigetreten`, 'success');
+            fetchAllData(false);
         }
 
         async function executeDeleteTeam(teamId) {
@@ -1322,7 +1351,7 @@
             renderAll();
             renderTeamModalList();
             showToast('Team gelöscht', 'info');
-            await apiPost({ action: 'deleteTeam', teamId, userId: state.user?.id, joinedTeams: state.user?.joinedTeams });
+            await apiPost({ action: 'deleteTeam', teamId });
         }
 
         // =========================================================================
@@ -2457,7 +2486,7 @@
                             ${unread ? '<span class="w-2 h-2 rounded-full bg-[#0A84FF] shadow-[0_0_8px_rgba(10,132,255,0.75)] shrink-0" title="Neu oder aktualisiert"></span>' : ''}
                             <span class="text-[11px] font-medium text-slate-500 bg-slate-900/[0.04] px-2.5 py-0.5 rounded-full">${escapeHtml(t.kategorie || 'Digital')}</span>
                         </div>
-                        <span class="w-2 h-2 rounded-full ${prioDot}" title="Priorität: ${t.prio}"></span>
+                        <span class="w-2 h-2 rounded-full ${prioDot}" title="Priorität: ${escapeHtml(t.prio)}"></span>
                     </div>
 
                     <div>
