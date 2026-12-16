@@ -561,7 +561,7 @@
                     <button type="submit" id="authSubmitBtn" class="btn-apple-primary w-full py-3 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2">
                         <span>Anmelden / Registrieren</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
-                    <button type="button" id="logoutBtn" onclick="logoutUser()" class="hidden w-full py-2.5 rounded-2xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors">Abmelden & Sitzung sperren</button>
+                    <button type="button" id="logoutBtn" onclick="confirmLogout()" class="hidden w-full py-2.5 rounded-2xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors">Abmelden & Sitzung sperren</button>
                 </div>
             </form>
         </div>
@@ -816,13 +816,17 @@
             draggedSubIdx: null,
             detailTaskId: null,
             pendingWrites: 0,
+            saveFailed: false,
             lastMutationAt: 0,
             syncGeneration: 0,
             lastDataSignature: '',
             shouldAnimateCards: true
         };
 
-        let writeChain = Promise.resolve();
+        const RETRY_DELAY_MS = 15000;
+        const REQUEST_TIMEOUT_MS = 45000;
+        const MAX_REJECTIONS = 3;
+        let retryTimer = null;
 
         // =========================================================================
         // THEME: MIDNIGHT LIQUID GLASS
@@ -991,6 +995,8 @@
             state.teams = state.teams.filter(t => t.id === 'team-main');
             state.activeTeamId = 'team-main';
             state.lastDataSignature = '';
+            state.saveFailed = false;
+            clearTimeout(retryTimer);
             localStorage.removeItem('hg_v3_user');
             localStorage.removeItem('hg_v3_cache');
         }
@@ -1030,6 +1036,10 @@
                 dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
                 label.textContent = 'Gespeichert';
                 icon.classList.remove('animate-spin');
+            } else if (mode === 'unsaved') {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+                label.textContent = `${readOutbox().length} nicht gespeichert`;
+                icon.classList.remove('animate-spin');
             } else {
                 dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
                 label.textContent = 'Offline-Cache';
@@ -1037,45 +1047,141 @@
             }
         }
 
-        function apiPost(payload) {
+        function updateSaveStatus() {
+            if (state.saveFailed && readOutbox().length) setSyncStatus('unsaved');
+            else setSyncStatus(state.pendingWrites > 0 || readOutbox().length ? 'saving' : 'online');
+        }
+
+        async function sendRequest(payload, token) {
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ ...payload, token }),
+                    redirect: 'follow',
+                    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+                });
+                return await res.json();
+            } catch (err) {
+                console.warn('API Post Fehler:', err);
+                return { status: 'offline' };
+            }
+        }
+
+        // Für Aktionen, auf deren Antwort der Nutzer wartet (Anmelden, Team beitreten).
+        async function apiPost(payload) {
             state.pendingWrites++;
-            state.lastMutationAt = Date.now();
             state.syncGeneration++;
-            setSyncStatus('saving');
+            updateSaveStatus();
             const token = state.user?.token;
+            const data = await sendRequest(payload, token);
+            state.pendingWrites--;
+            state.lastMutationAt = Date.now();
+            updateSaveStatus();
+            if (data.status === 'auth') handleSessionExpired(token);
+            if (data.status === 'error') showToast(data.message || 'Speichern fehlgeschlagen', 'error');
+            return data;
+        }
 
-            const taskPromise = writeChain.then(async () => {
-                try {
-                    const res = await fetch(API_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ ...payload, token }),
-                        redirect: 'follow'
-                    });
-                    const data = await res.json();
-                    state.lastMutationAt = Date.now();
-                    if (data.status === 'auth') handleSessionExpired(token);
-                    if (data.status === 'error') showToast(data.message || 'Speichern fehlgeschlagen', 'error');
-                    return data;
-                } catch (err) {
-                    console.warn('API Post Fehler:', err);
-                    return { status: 'offline' };
-                } finally {
-                    state.pendingWrites = Math.max(0, state.pendingWrites - 1);
-                    if (state.pendingWrites === 0) setSyncStatus('online');
+        // Ungespeicherte Änderungen liegen im localStorage, bis der Server sie bestätigt.
+        function getOutboxKey() {
+            return state.user ? `hg_v3_outbox_${state.user.id}` : null;
+        }
+
+        function readOutbox(key = getOutboxKey()) {
+            try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; }
+        }
+
+        function writeOutbox(key, entries) {
+            if (entries.length) localStorage.setItem(key, JSON.stringify(entries));
+            else localStorage.removeItem(key);
+        }
+
+        async function saveChange(payload) {
+            const key = getOutboxKey();
+            if (!key) return;
+            state.syncGeneration++;
+            try {
+                writeOutbox(key, [...readOutbox(key), { id: crypto.randomUUID(), payload }]);
+            } catch (e) {
+                const data = await apiPost(payload);
+                if (data.status === 'offline') showToast('Nicht gespeichert – keine Verbindung und Browser-Speicher voll', 'error');
+                return;
+            }
+            updateSaveStatus();
+            await flushOutbox();
+        }
+
+        // Die Sperre gilt über alle Tabs, damit kein Tab einen älteren Stand über einen neueren schreibt.
+        function flushOutbox() {
+            return navigator.locks.request('hg_v3_outbox', sendOutbox);
+        }
+
+        async function sendOutbox() {
+            const key = getOutboxKey();
+            const token = state.user?.token;
+            let needsRefresh = false;
+
+            while (state.user?.token === token && readOutbox(key).length) {
+                const entry = readOutbox(key)[0];
+                const { action } = entry.payload;
+                const data = await sendRequest(entry.payload, token);
+                state.lastMutationAt = Date.now();
+
+                if (data.status === 'auth') { handleSessionExpired(token); return; }
+
+                // Kam nur die Antwort nicht an, meldet der Server ein bereits erstelltes/gelöschtes Team als Fehler.
+                const alreadyDone = data.status === 'error' && entry.uncertain && (action === 'createTeam' || action === 'deleteTeam');
+                const done = data.status === 'ok' || alreadyDone;
+                const rejections = (entry.rejections || 0) + (data.status === 'error' ? 1 : 0);
+                const rejected = !done && rejections >= MAX_REJECTIONS;
+
+                if (done || rejected) {
+                    writeOutbox(key, readOutbox(key).filter(x => x.id !== entry.id));
+                    if (rejected) {
+                        const title = entry.payload.task?.titel || entry.payload.team?.name || entry.payload.log?.ziel || 'Änderung';
+                        showToast(`„${title}“ wurde nicht gespeichert: ${data.message || 'Vom Server abgelehnt'}`, 'error');
+                        needsRefresh = true;
+                    }
+                    continue;
                 }
-            });
 
-            writeChain = taskPromise.catch(() => {});
-            return taskPromise;
+                const updated = { ...entry, rejections, uncertain: entry.uncertain || data.status === 'offline' };
+                writeOutbox(key, readOutbox(key).map(x => x.id === entry.id ? updated : x));
+                if (!state.saveFailed) showToast('Speichern fehlgeschlagen – wird automatisch wiederholt', 'error');
+                state.saveFailed = true;
+                updateSaveStatus();
+                clearTimeout(retryTimer);
+                retryTimer = setTimeout(flushOutbox, RETRY_DELAY_MS);
+                return;
+            }
+
+            if (state.user?.token !== token) return;
+            if (state.saveFailed) {
+                state.saveFailed = false;
+                clearTimeout(retryTimer);
+                if (!needsRefresh) showToast('Ausstehende Änderungen gespeichert', 'success');
+                needsRefresh = true;
+            }
+            updateSaveStatus();
+            if (needsRefresh) {
+                state.lastMutationAt = 0;
+                fetchAllData(true);
+            }
         }
 
         async function fetchAllData(silent = false) {
             if (!state.user) return;
+            if (silent && document.hidden) return;
+            // Serverdaten würden ungespeicherte Änderungen überschreiben, deshalb erst senden.
+            const hadUnsaved = readOutbox().length > 0;
+            if (hadUnsaved) {
+                await flushOutbox();
+                if (!state.user || readOutbox().length) return;
+            }
             if (silent) {
-                if (document.hidden) return;
                 if (state.pendingWrites > 0) return;
-                if (Date.now() - state.lastMutationAt < 6000) return;
+                if (!hadUnsaved && Date.now() - state.lastMutationAt < 6000) return;
             }
 
             const startGen = state.syncGeneration;
@@ -1091,7 +1197,7 @@
                 });
                 const data = await res.json();
 
-                if (state.pendingWrites > 0 || state.syncGeneration !== startGen) return;
+                if (state.pendingWrites > 0 || readOutbox().length || state.syncGeneration !== startGen) return;
 
                 if (data.status === 'auth') { handleSessionExpired(token); return; }
                 if (data.status !== 'ok') throw new Error(data.message);
@@ -1223,6 +1329,13 @@
             }
         }
 
+        function confirmLogout() {
+            const count = readOutbox().length;
+            if (count && !confirm(`${count} Änderung(en) sind noch nicht gespeichert und gehen beim Abmelden verloren. Trotzdem abmelden?`)) return;
+            if (count) localStorage.removeItem(getOutboxKey());
+            logoutUser();
+        }
+
         function logoutUser(message = 'Abgemeldet') {
             clearLocalSession();
             ['taskModal', 'teamModal', 'detailDrawer', 'reportDrawer'].forEach(closeModal);
@@ -1232,7 +1345,10 @@
         }
 
         function handleSessionExpired(token) {
-            if (state.user?.token === token) logoutUser('Sitzung abgelaufen – bitte neu anmelden');
+            if (state.user?.token !== token) return;
+            logoutUser(readOutbox().length
+                ? 'Sitzung abgelaufen – ungespeicherte Änderungen werden nach dem Anmelden übertragen'
+                : 'Sitzung abgelaufen – bitte neu anmelden');
         }
 
         // =========================================================================
@@ -1316,7 +1432,7 @@
             renderAll();
             renderTeamModalList();
             showToast(`Team "${name}" erstellt (${code})`, 'success');
-            await apiPost({ action: 'createTeam', team: newTeam });
+            await saveChange({ action: 'createTeam', team: newTeam });
         }
 
         async function joinTeamByCode() {
@@ -1351,7 +1467,7 @@
             renderAll();
             renderTeamModalList();
             showToast('Team gelöscht', 'info');
-            await apiPost({ action: 'deleteTeam', teamId });
+            await saveChange({ action: 'deleteTeam', teamId });
         }
 
         // =========================================================================
@@ -1412,7 +1528,7 @@
                 if (nextInp) nextInp.focus();
             }, 20);
 
-            await apiPost({ action: 'createTask', task: newTask, log });
+            await saveChange({ action: 'createTask', task: newTask, log });
         }
 
         // =========================================================================
@@ -1527,7 +1643,7 @@
                     renderBoard();
                     if (state.detailTaskId === editId) renderDetailDrawer();
                     showToast('Aufgabe aktualisiert', 'success');
-                    await apiPost({ action: 'updateTask', task: state.tasks[idx], log });
+                    await saveChange({ action: 'updateTask', task: state.tasks[idx], log });
                 }
             } else {
                 const now = new Date().toISOString();
@@ -1551,7 +1667,7 @@
                 saveCache();
                 renderBoard();
                 showToast('Aufgabe erstellt', 'success');
-                await apiPost({ action: 'createTask', task: newTask, log });
+                await saveChange({ action: 'createTask', task: newTask, log });
             }
         }
 
@@ -1649,7 +1765,7 @@
             saveCache();
             renderBoard();
             if (state.detailTaskId === id) renderDetailDrawer();
-            await apiPost({ action: 'updateTask', task: t, log });
+            await saveChange({ action: 'updateTask', task: t, log });
         }
 
         async function ctxChangePrio(id, newPrio) {
@@ -1662,7 +1778,7 @@
             saveCache();
             renderBoard();
             if (state.detailTaskId === id) renderDetailDrawer();
-            await apiPost({ action: 'updateTask', task: t });
+            await saveChange({ action: 'updateTask', task: t });
         }
 
         async function ctxChangeAssignee(id, newName) {
@@ -1677,7 +1793,7 @@
             renderBoard();
             if (state.detailTaskId === id) renderDetailDrawer();
             showToast(newName ? `Zugewiesen an ${newName}` : 'Zuweisung entfernt', 'success');
-            await apiPost({ action: 'updateTask', task: t, log });
+            await saveChange({ action: 'updateTask', task: t, log });
         }
 
         // =========================================================================
@@ -1747,7 +1863,7 @@
             state.shouldAnimateCards = false;
             saveCache();
             renderBoard();
-            await apiPost({ action: 'updateTask', task: draggedTask, log });
+            await saveChange({ action: 'updateTask', task: draggedTask, log });
         }
 
         function onColDragOver(e) { e.preventDefault(); }
@@ -1766,7 +1882,7 @@
             state.shouldAnimateCards = false;
             saveCache();
             renderBoard();
-            await apiPost({ action: 'updateTask', task, log });
+            await saveChange({ action: 'updateTask', task, log });
         }
 
         function statusLabel(st) {
@@ -1920,7 +2036,7 @@
             state.shouldAnimateCards = false;
             saveCache();
             renderBoard();
-            await apiPost({ action: 'updateTask', task: t, log });
+            await saveChange({ action: 'updateTask', task: t, log });
         }
 
         async function changeDetailAssignee(newName) {
@@ -1933,7 +2049,7 @@
             saveCache();
             renderBoard();
             showToast(newName ? `Zugewiesen an ${newName}` : 'Zuweisung entfernt', 'success');
-            await apiPost({ action: 'updateTask', task: t, log });
+            await saveChange({ action: 'updateTask', task: t, log });
         }
 
         // Subtasks Actions (inkl. Journal-Logging)
@@ -1951,7 +2067,7 @@
             saveCache();
             renderDetailDrawer();
             renderBoard();
-            await apiPost({ action: 'updateTask', task: t, log });
+            await saveChange({ action: 'updateTask', task: t, log });
         }
 
         async function toggleSubtask(idx) {
@@ -1968,7 +2084,7 @@
             saveCache();
             renderDetailDrawer();
             renderBoard();
-            await apiPost({ action: 'updateTask', task: t, log });
+            await saveChange({ action: 'updateTask', task: t, log });
         }
 
         function startInlineSubEdit(idx) {
@@ -2007,7 +2123,7 @@
             saveCache();
             renderDetailDrawer();
             renderBoard();
-            await apiPost({ action: 'updateTask', task: t, log });
+            await saveChange({ action: 'updateTask', task: t, log });
         }
 
         async function removeSubtask(idx) {
@@ -2032,10 +2148,10 @@
                 saveCache();
                 if (state.detailTaskId === taskId) renderDetailDrawer();
                 renderBoard();
-                await apiPost({ action: 'updateTask', task: target, log: undoLog });
+                await saveChange({ action: 'updateTask', task: target, log: undoLog });
             });
 
-            await apiPost({ action: 'updateTask', task: t, log });
+            await saveChange({ action: 'updateTask', task: t, log });
         }
 
         function onSubDragStart(e, idx) {
@@ -2059,7 +2175,7 @@
             touchTaskLocally(t);
             saveCache();
             renderDetailDrawer();
-            await apiPost({ action: 'updateTask', task: t });
+            await saveChange({ action: 'updateTask', task: t });
         }
 
         // =========================================================================
@@ -2191,7 +2307,7 @@
             saveCache();
             renderDetailDrawer();
             renderBoard();
-            await apiPost({ action: 'updateTask', task: t, log });
+            await saveChange({ action: 'updateTask', task: t, log });
         }
 
         function startInlineCommentEdit(idx) {
@@ -2214,7 +2330,7 @@
             touchTaskLocally(t);
             saveCache();
             renderDetailDrawer();
-            await apiPost({ action: 'updateTask', task: t });
+            await saveChange({ action: 'updateTask', task: t });
         }
 
         async function deleteComment(idx) {
@@ -2236,10 +2352,10 @@
                 saveCache();
                 if (state.detailTaskId === taskId) renderDetailDrawer();
                 renderBoard();
-                await apiPost({ action: 'updateTask', task: target });
+                await saveChange({ action: 'updateTask', task: target });
             });
 
-            await apiPost({ action: 'updateTask', task: t });
+            await saveChange({ action: 'updateTask', task: t });
         }
 
         function editCurrentTask() {
@@ -2269,10 +2385,10 @@
                 touchTaskLocally(removedTask);
                 saveCache();
                 renderBoard();
-                await apiPost({ action: 'createTask', task: removedTask });
+                await saveChange({ action: 'createTask', task: removedTask });
             });
 
-            await apiPost({ action: 'deleteTask', taskId: id, teamId: state.activeTeamId, log });
+            await saveChange({ action: 'deleteTask', taskId: id, teamId: state.activeTeamId, log });
         }
 
         // =========================================================================
@@ -2611,6 +2727,8 @@
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden && state.user) fetchAllData(true);
         });
+
+        window.addEventListener('online', () => { if (readOutbox().length) flushOutbox(); });
 
         window.addEventListener('DOMContentLoaded', () => {
             initTheme();
