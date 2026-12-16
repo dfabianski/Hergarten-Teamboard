@@ -824,7 +824,7 @@
             'linear-gradient(135deg, #0A84FF, #5E5CE6)',
             'linear-gradient(135deg, #10B981, #0D9488)',
             'linear-gradient(135deg, #F59E0B, #EA580C)',
-            'linear-gradient(135deg, #EC4899, #E11D48)',
+            'linear-gradient(135deg, #1E40AF, #172554)',
             'linear-gradient(135deg, #8B5CF6, #6D28D9)',
             'linear-gradient(135deg, #06B6D4, #0284C7)',
             'linear-gradient(135deg, #6366F1, #3B82F6)',
@@ -1779,7 +1779,7 @@
                         ${!t.mitarbeiter ? '<i data-lucide="check" class="w-3.5 h-3.5 text-blue-500"></i>' : ''}
                     </button>
                     ${members.map(u => `
-                        <button onclick="ctxChangeAssignee('${t.id}', '${escapeHtmlAttr(u.name)}')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-blue-500/10 text-slate-800 transition-colors">
+                        <button data-name="${escapeHtml(u.name)}" onclick="ctxChangeAssignee('${t.id}', this.dataset.name)" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-blue-500/10 text-slate-800 transition-colors">
                             <span class="flex items-center gap-2 truncate">
                                 <span class="w-4 h-4 rounded-full text-white text-[9px] font-bold flex items-center justify-center shrink-0" style="${getUserAvatarStyle(u.name)}">${escapeHtml(u.name.charAt(0).toUpperCase())}</span>
                                 <span class="truncate">${escapeHtml(u.name)}</span>
@@ -2271,7 +2271,8 @@
             pop.classList.remove('hidden');
             pop.innerHTML = state.mentionCandidates.map((u, idx) => `
                 <button type="button"
-                        onmousedown="event.preventDefault();insertMention('${escapeHtmlAttr(u.name)}')"
+                        data-name="${escapeHtml(u.name)}"
+                        onmousedown="event.preventDefault();insertMention(this.dataset.name)"
                         class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-left text-xs transition-colors ${idx === state.mentionSelectedIdx ? 'bg-blue-500/15 text-blue-500 font-semibold' : 'text-slate-800 hover:bg-slate-900/5'}">
                     <span class="w-5 h-5 rounded-full text-white text-[9px] font-bold flex items-center justify-center shrink-0" style="${getUserAvatarStyle(u.name)}">${escapeHtml(u.name.charAt(0).toUpperCase())}</span>
                     <div class="min-w-0 flex-1">
@@ -2741,10 +2742,6 @@
         }
 
         function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-        }
-
-        function escapeHtmlAttr(str) {
             return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
         }
 
