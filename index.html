@@ -577,7 +577,7 @@
                     <input type="text" id="authCustomRole" placeholder="Eigene Rolle eingeben" class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
                 </div>
                 <div>
-                    <label for="authCompanyCode" class="block text-xs font-semibold text-slate-600 mb-1.5">Firmencode (nur für ein neues Profil)</label>
+                    <label for="authCompanyCode" class="block text-xs font-semibold text-slate-600 mb-1.5">Firmencode (nur für ein neues Profil oder nach Passwort-Reset)</label>
                     <input type="text" id="authCompanyCode" autocomplete="off" class="w-full px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
                 </div>
                 <div class="pt-2 space-y-2.5">
@@ -1435,7 +1435,9 @@
                 saveCache();
                 closeModal('authModal');
                 renderAll();
-                showToast(res.mode === 'register' ? `Profil "${res.user.name}" erstellt` : `Willkommen zurück, ${res.user.name}`, 'success');
+                showToast(res.mode === 'register' ? `Profil "${res.user.name}" erstellt`
+                    : res.mode === 'reset' ? `Neues Passwort gespeichert – willkommen zurück, ${res.user.name}`
+                    : `Willkommen zurück, ${res.user.name}`, 'success');
                 await fetchAllData(false);
                 // Erst mit geladenen Aufgaben, sonst gilt auf einem neuen Gerät alles als ungelesen.
                 loadSeenMap();
