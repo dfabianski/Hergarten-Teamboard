@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hergarten Teamboard — Workspace</title>
+    <title>Hergarten Zentrale</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -169,6 +169,7 @@
         body.midnight {
             background-color: #070a12;
             color: #f1f5f9;
+            color-scheme: dark; /* Datumsfeld, Checkboxen & Scrollbars dunkel */
         }
 
         body.midnight .ambient-canvas {
@@ -260,6 +261,13 @@
             color: #ffffff;
         }
 
+        body.midnight .text-rose-600 { color: #fb7185 !important; }
+        body.midnight .text-blue-600 { color: #60a5fa !important; }
+        body.midnight .text-amber-700 { color: #fbbf24 !important; }
+        body.midnight .text-violet-600 { color: #a78bfa !important; }
+        body.midnight .text-emerald-600 { color: #34d399 !important; }
+        body.midnight .midnight-invert { background: #f1f5f9 !important; color: #0f172a !important; }
+
         /* Midnight Text & Surface Mappings */
         body.midnight .text-slate-900 { color: #f8fafc !important; }
         body.midnight .text-slate-800 { color: #e2e8f0 !important; }
@@ -317,6 +325,32 @@
 
         .sub-drop-over { border-top: 2px solid #0071E3 !important; }
 
+        /* Navigation */
+        .view-hide { display: none !important; }
+        .nav-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: #64748b; transition: all 0.2s var(--spring); }
+        .nav-pill:hover { color: #0f172a; }
+        .nav-pill[aria-current="page"] { background: #ffffff; color: #0f172a; box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.12); }
+        body.midnight .nav-pill:hover { color: #f8fafc; }
+        body.midnight .nav-pill[aria-current="page"] { background: rgba(255, 255, 255, 0.14); color: #f8fafc; box-shadow: none; }
+        .bottom-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 16px; font-size: 10.5px; font-weight: 600; color: #64748b; }
+        .bottom-tab[aria-current="page"] { background: rgba(10, 132, 255, 0.12); color: #0a84ff; }
+        body.midnight .bottom-tab { color: #94a3b8; }
+        body.midnight .bottom-tab[aria-current="page"] { background: rgba(10, 132, 255, 0.2); color: #60a5fa; }
+        .dash-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; text-align: left; transition: background-color 0.15s ease; }
+        .dash-row:hover, .dash-row:focus-visible { background: rgba(15, 23, 42, 0.04); outline: none; }
+        body.midnight .dash-row:hover, body.midnight .dash-row:focus-visible { background: rgba(255, 255, 255, 0.06); }
+
+        /* Handy: immer nur die gewählte Spalte */
+        @media (max-width: 767px) { .liquid-column.mobile-hidden { display: none; } }
+        #board::-webkit-scrollbar, #mobileColTabs::-webkit-scrollbar { display: none; }
+
+        /* Touch-Geräte haben kein Hover: Aktions-Buttons immer zeigen */
+        @media (hover: none) {
+            .group .group-hover\:opacity-100, .card-more { opacity: 1 !important; }
+        }
+        .card-more { opacity: 0; }
+        .liquid-card:hover .card-more, .liquid-card:focus-within .card-more, .card-more:focus-visible { opacity: 1; }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.22); border-radius: 9999px; }
@@ -331,7 +365,13 @@
         <div class="orb orb-3"></div>
     </div>
 
-    <div id="toastContainer" class="fixed bottom-6 right-6 z-[70] flex flex-col gap-2.5 pointer-events-none"></div>
+    <nav id="bottomNav" class="md:hidden fixed bottom-3 inset-x-3 z-40 liquid-glass rounded-[22px] p-1.5 grid grid-cols-3 gap-1" aria-label="Bereiche">
+        <button type="button" data-view="dashboard" onclick="setView('dashboard')" class="bottom-tab"><i data-lucide="layout-grid" class="w-5 h-5"></i><span>Dashboard</span></button>
+        <button type="button" data-view="board" onclick="setView('board')" class="bottom-tab"><i data-lucide="kanban-square" class="w-5 h-5"></i><span>Teamboard</span></button>
+        <button type="button" data-view="kalender" onclick="setView('kalender')" class="bottom-tab"><i data-lucide="calendar-days" class="w-5 h-5"></i><span>Kalender</span></button>
+    </nav>
+
+    <div id="toastContainer" class="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-[70] flex flex-col gap-2.5 pointer-events-none"></div>
 
     <!-- Right-Click Context Menu -->
     <div id="cardContextMenu" class="fixed z-[65] hidden context-menu rounded-2xl p-1.5 w-56 text-xs select-none"></div>
@@ -352,7 +392,7 @@
                         </span>
                     </button>
                     <div class="hidden sm:block">
-                        <div class="text-[15px] font-semibold tracking-tight text-slate-900 leading-none">Hergarten</div>
+                        <div class="text-[15px] font-semibold tracking-tight text-slate-900 leading-none">Hergarten <span class="font-normal text-slate-500">Zentrale</span></div>
                         <div class="flex items-center gap-1.5 mt-1">
                             <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             <span id="syncLabel" class="text-[11px] font-medium text-slate-500 leading-none">Bereit</span>
@@ -360,9 +400,15 @@
                     </div>
                 </div>
 
-                <div class="h-6 w-px bg-slate-900/10 hidden sm:block"></div>
+                <nav id="mainNav" class="hidden md:flex items-center gap-0.5 p-1 rounded-full bg-slate-900/5" aria-label="Bereiche">
+                    <button type="button" data-view="dashboard" onclick="setView('dashboard')" class="nav-pill"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>Dashboard</button>
+                    <button type="button" data-view="board" onclick="setView('board')" class="nav-pill"><i data-lucide="kanban-square" class="w-3.5 h-3.5"></i>Teamboard</button>
+                    <button type="button" data-view="kalender" onclick="setView('kalender')" class="nav-pill"><i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>Kalender</button>
+                </nav>
 
-                <div class="flex items-center gap-1.5 bg-white/60 border border-white/90 rounded-full pl-3 pr-1.5 py-1 shadow-sm">
+                <div class="h-6 w-px bg-slate-900/10 hidden lg:block" data-board-only></div>
+
+                <div class="flex items-center gap-1.5 bg-white/60 border border-white/90 rounded-full pl-3 pr-1.5 py-1 shadow-sm" data-board-only>
                     <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
                     <select id="teamSelect" onchange="switchTeam(this.value)"
                             class="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer pr-1 max-w-[150px] sm:max-w-[200px] truncate"></select>
@@ -371,14 +417,14 @@
                     </button>
                 </div>
 
-                <button onclick="copyActiveTeamCode()" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/50 hover:bg-white/90 border border-white/80 text-[11px] font-medium text-slate-500 hover:text-slate-800 transition-all" title="Team-Einladungscode kopieren">
+                <button onclick="copyActiveTeamCode()" data-board-only class="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/50 hover:bg-white/90 border border-white/80 text-[11px] font-medium text-slate-500 hover:text-slate-800 transition-all" title="Team-Einladungscode kopieren">
                     <span id="activeTeamCode" class="font-mono font-semibold text-slate-700">HG-MAIN</span>
                     <i data-lucide="copy" class="w-3 h-3"></i>
                 </button>
             </div>
 
             <!-- Center -->
-            <div class="flex items-center gap-2 flex-1 max-w-md order-3 md:order-2 w-full md:w-auto">
+            <div class="flex items-center gap-2 flex-1 max-w-md order-3 md:order-2 w-full md:w-auto" data-board-only>
                 <div class="relative flex-1">
                     <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <input type="text" id="searchInput" oninput="renderBoard()" placeholder="Suchen... (Taste /)"
@@ -394,7 +440,7 @@
             <div class="flex items-center gap-2 order-2 md:order-3">
                 <button onclick="openReportDrawer()" class="btn-glass px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 flex items-center gap-1.5" title="Aktivitäts-Journal öffnen">
                     <i data-lucide="activity" class="w-3.5 h-3.5 text-blue-600"></i>
-                    <span class="hidden sm:inline">Journal</span>
+                    <span class="hidden 2xl:inline">Journal</span>
                 </button>
 
                 <button onclick="fetchAllData(false)" class="btn-glass w-8 h-8 rounded-full flex items-center justify-center text-slate-600" title="Manuell synchronisieren">
@@ -418,106 +464,154 @@
         </div>
     </header>
 
-    <!-- Main Workspace -->
-    <main class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 pt-8 pb-16">
-        
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 px-1">
-            <div>
-                <h1 id="workspaceTitle" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Hergarten Hauptteam</h1>
-                <p id="workspaceSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Zuletzt bearbeitete Aufgaben stehen automatisch oben · Rechtsklick für Schnellaktionen</p>
-            </div>
-
-            <div class="liquid-glass rounded-2xl px-4 py-2.5 flex items-center gap-5 self-start sm:self-auto">
-                <div class="flex items-center gap-4 text-xs">
-                    <div><span class="text-slate-400 font-medium">Gesamt</span><span id="statTotal" class="ml-1.5 font-bold text-slate-800 tabular-nums">0</span></div>
-                    <div class="h-3.5 w-px bg-slate-900/10"></div>
-                    <div><span class="text-slate-400 font-medium">Aktiv</span><span id="statActive" class="ml-1.5 font-bold text-blue-500 tabular-nums">0</span></div>
-                    <div class="h-3.5 w-px bg-slate-900/10"></div>
-                    <div><span class="text-slate-400 font-medium">Erledigt</span><span id="statDone" class="ml-1.5 font-bold text-emerald-500 tabular-nums">0</span></div>
-                </div>
-                <div class="hidden sm:flex items-center gap-2">
-                    <div class="w-24 h-1.5 bg-slate-900/10 rounded-full overflow-hidden">
-                        <div id="progressBarFill" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+    <!-- Dashboard -->
+    <main id="view-dashboard" class="app-view hidden relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 pt-8 pb-28 md:pb-16">
+        <div class="mb-6 px-1">
+            <p id="dashDate" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500"></p>
+            <h1 id="dashGreeting" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mt-1"></h1>
+            <p id="dashSummary" class="text-sm text-slate-500 mt-1"></p>
+        </div>
+        <div id="dashStats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+            <!-- Handy: Abschnitte direkt im Raster, Reihenfolge über order-* (Kalender gleich nach Überfällig) -->
+            <div class="contents lg:block lg:col-span-2 lg:space-y-5">
+                <section class="order-1 lg:order-none liquid-column rounded-[24px] p-4 sm:p-5" aria-labelledby="dashAttentionTitle">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <h2 id="dashAttentionTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4 text-rose-500"></i>Überfällig & heute fällig</h2>
                     </div>
-                    <span id="progressPercent" class="text-[11px] font-semibold text-slate-600 tabular-nums w-8 text-right">0%</span>
-                </div>
+                    <div id="dashAttention" class="space-y-1"></div>
+                </section>
+                <section class="order-3 lg:order-none liquid-column rounded-[24px] p-4 sm:p-5" aria-labelledby="dashMineTitle">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <h2 id="dashMineTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4 text-blue-500"></i>Meine Aufgaben</h2>
+                        <button type="button" onclick="openBoardFiltered('mine')" class="text-xs font-semibold text-blue-500 hover:text-blue-600">Im Teamboard →</button>
+                    </div>
+                    <div id="dashMine" class="space-y-1"></div>
+                </section>
+            </div>
+            <div class="contents lg:block lg:space-y-5">
+                <section class="order-2 lg:order-none liquid-column rounded-[24px] p-4 sm:p-5" aria-labelledby="dashTodayTitle">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <h2 id="dashTodayTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-violet-500"></i>Heute im Kalender</h2>
+                        <button type="button" onclick="setView('kalender')" class="text-xs font-semibold text-blue-500 hover:text-blue-600">Kalender →</button>
+                    </div>
+                    <div id="dashCalendar"></div>
+                </section>
+                <section class="order-4 lg:order-none liquid-column rounded-[24px] p-4 sm:p-5" aria-labelledby="dashReviewTitle">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <h2 id="dashReviewTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="eye" class="w-4 h-4 text-amber-500"></i>Zur Prüfung</h2>
+                    </div>
+                    <div id="dashReview" class="space-y-1"></div>
+                </section>
+                <section class="order-5 lg:order-none liquid-column rounded-[24px] p-4 sm:p-5" aria-labelledby="dashActivityTitle">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <h2 id="dashActivityTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-emerald-500"></i>Letzte Aktivität</h2>
+                        <button type="button" onclick="openReportDrawer()" class="text-xs font-semibold text-blue-500 hover:text-blue-600">Journal →</button>
+                    </div>
+                    <div id="dashActivity" class="space-y-0.5"></div>
+                </section>
             </div>
         </div>
+    </main>
+
+    <!-- Kalender -->
+    <main id="view-kalender" class="app-view hidden relative z-10 max-w-[1100px] mx-auto px-4 sm:px-6 pt-8 pb-28 md:pb-16">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-5 px-1">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Kalender</h1>
+                <p id="calSubtitle" class="text-sm text-slate-500 mt-1">Deine Outlook-Termine und Aufgaben-Fristen</p>
+            </div>
+            <div id="calActions" class="flex items-center gap-2"></div>
+        </div>
+        <div id="calBody"></div>
+    </main>
+
+    <!-- Teamboard -->
+    <main id="view-board" class="app-view hidden relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 pt-8 pb-28 md:pb-16">
+        
+        <!-- Kopf: Teamname + was heute Aufmerksamkeit braucht (Chips filtern das Board) -->
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-5 px-1">
+            <h1 id="workspaceTitle" class="hidden md:block text-xl font-bold tracking-tight text-slate-900">Hergarten Hauptteam</h1>
+            <div id="focusChips" class="flex flex-wrap items-center gap-1.5" aria-label="Schnellfilter"></div>
+        </div>
+
+        <!-- Handy: Spalten als Tabs -->
+        <div id="mobileColTabs" class="md:hidden flex gap-1.5 overflow-x-auto -mx-4 px-4 scroll-px-4 pb-3 mb-1 snap-x" role="tablist" aria-label="Spalten"></div>
 
         <!-- Kanban-Spalten -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 xl:gap-4 items-start">
+        <div id="board" class="flex flex-col gap-5 md:flex-row md:overflow-x-auto md:snap-x md:snap-mandatory md:-mx-6 md:px-6 md:scroll-px-6 md:pb-3 xl:grid xl:grid-cols-5 xl:gap-4 xl:mx-0 xl:px-0 xl:overflow-visible items-start">
             
             <!-- Offen -->
-            <section class="liquid-column rounded-[24px] p-3.5 flex flex-col" data-status="neu"
+            <section class="liquid-column rounded-[24px] p-3.5 flex flex-col w-full md:w-[300px] md:shrink-0 md:snap-start xl:w-auto" data-status="neu"
                      ondragover="onColDragOver(event)" ondragenter="onColDragEnter(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, 'neu')">
-                <div class="flex items-center justify-between px-1.5 pb-3 mb-2">
+                <div class="hidden md:flex items-center justify-between px-1.5 pb-3 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-slate-400 ring-4 ring-slate-400/15"></span>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Offen</h2>
                     </div>
                     <span id="count-neu" class="text-[11px] font-semibold text-slate-500 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-neu" class="space-y-3 min-h-[240px]"></div>
+                <div id="col-neu" class="space-y-3"></div>
                 <div id="collapse-neu" class="mt-2.5 hidden"></div>
                 <div id="quickadd-neu" class="mt-3"></div>
             </section>
 
             <!-- In Arbeit -->
-            <section class="liquid-column rounded-[24px] p-3.5 flex flex-col" data-status="arbeit"
+            <section class="liquid-column rounded-[24px] p-3.5 flex flex-col w-full md:w-[300px] md:shrink-0 md:snap-start xl:w-auto" data-status="arbeit"
                      ondragover="onColDragOver(event)" ondragenter="onColDragEnter(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, 'arbeit')">
-                <div class="flex items-center justify-between px-1.5 pb-3 mb-2">
+                <div class="hidden md:flex items-center justify-between px-1.5 pb-3 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-blue-500 ring-4 ring-blue-500/15"></span>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">In Arbeit</h2>
                     </div>
                     <span id="count-arbeit" class="text-[11px] font-semibold text-blue-500 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-arbeit" class="space-y-3 min-h-[240px]"></div>
+                <div id="col-arbeit" class="space-y-3"></div>
                 <div id="collapse-arbeit" class="mt-2.5 hidden"></div>
                 <div id="quickadd-arbeit" class="mt-3"></div>
             </section>
 
             <!-- Pausiert -->
-            <section class="liquid-column rounded-[24px] p-3.5 flex flex-col" data-status="pause"
+            <section class="liquid-column rounded-[24px] p-3.5 flex flex-col w-full md:w-[300px] md:shrink-0 md:snap-start xl:w-auto" data-status="pause"
                      ondragover="onColDragOver(event)" ondragenter="onColDragEnter(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, 'pause')">
-                <div class="flex items-center justify-between px-1.5 pb-3 mb-2">
+                <div class="hidden md:flex items-center justify-between px-1.5 pb-3 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-violet-500 ring-4 ring-violet-500/15"></span>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Pausiert</h2>
                     </div>
                     <span id="count-pause" class="text-[11px] font-semibold text-violet-500 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-pause" class="space-y-3 min-h-[240px]"></div>
+                <div id="col-pause" class="space-y-3"></div>
                 <div id="collapse-pause" class="mt-2.5 hidden"></div>
                 <div id="quickadd-pause" class="mt-3"></div>
             </section>
 
             <!-- Zur Prüfung -->
-            <section class="liquid-column rounded-[24px] p-3.5 flex flex-col" data-status="test"
+            <section class="liquid-column rounded-[24px] p-3.5 flex flex-col w-full md:w-[300px] md:shrink-0 md:snap-start xl:w-auto" data-status="test"
                      ondragover="onColDragOver(event)" ondragenter="onColDragEnter(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, 'test')">
-                <div class="flex items-center justify-between px-1.5 pb-3 mb-2">
+                <div class="hidden md:flex items-center justify-between px-1.5 pb-3 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/15"></span>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Zur Prüfung</h2>
                     </div>
                     <span id="count-test" class="text-[11px] font-semibold text-amber-500 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-test" class="space-y-3 min-h-[240px]"></div>
+                <div id="col-test" class="space-y-3"></div>
                 <div id="collapse-test" class="mt-2.5 hidden"></div>
                 <div id="quickadd-test" class="mt-3"></div>
             </section>
 
             <!-- Erledigt -->
-            <section class="liquid-column rounded-[24px] p-3.5 flex flex-col" data-status="fertig"
+            <section class="liquid-column rounded-[24px] p-3.5 flex flex-col w-full md:w-[300px] md:shrink-0 md:snap-start xl:w-auto" data-status="fertig"
                      ondragover="onColDragOver(event)" ondragenter="onColDragEnter(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, 'fertig')">
-                <div class="flex items-center justify-between px-1.5 pb-3 mb-2">
+                <div class="hidden md:flex items-center justify-between px-1.5 pb-3 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15"></span>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Erledigt</h2>
                     </div>
                     <span id="count-fertig" class="text-[11px] font-semibold text-emerald-500 bg-white/75 px-2 py-0.5 rounded-full border border-white tabular-nums">0</span>
                 </div>
-                <div id="col-fertig" class="space-y-3 min-h-[240px]"></div>
+                <div id="col-fertig" class="space-y-3"></div>
                 <div id="collapse-fertig" class="mt-2.5 hidden"></div>
                 <div id="quickadd-fertig" class="mt-3"></div>
                 <button onclick="openArchiveDrawer()" class="mt-2 w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center justify-center gap-1.5" title="Erledigte Aufgaben, die seit einer Woche unverändert sind">
@@ -646,8 +740,11 @@
                         <select id="taskAssigneeSelect" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Fälligkeit</label>
-                        <input type="date" id="taskDeadline" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
+                        <label for="taskDeadline" class="block text-xs font-semibold text-slate-600 mb-1.5">Fälligkeit <span class="font-normal text-slate-400">· Uhrzeit optional</span></label>
+                        <div class="flex gap-1.5">
+                            <input type="date" id="taskDeadline" oninput="document.getElementById('taskDeadlineTime').disabled=!this.value" class="min-w-0 flex-1 px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
+                            <input type="time" id="taskDeadlineTime" aria-label="Uhrzeit (optional)" disabled class="w-[108px] shrink-0 px-2.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input disabled:opacity-40">
+                        </div>
                     </div>
                 </div>
 
@@ -817,7 +914,7 @@
 
     <script>
         const API_URL = 'https://script.google.com/macros/s/AKfycbzCkBAVMjgoHdcd06rzea_aryh7-HcNPpSTSXH08HSLcCQgr0Neru3qr4ee0oC6AQrL/exec';
-        const COLUMN_COLLAPSE_LIMIT = 4;
+        const COLUMN_COLLAPSE_LIMIT = 6;
         const ARCHIVE_AFTER_MS = 7 * 86400000;
 
         const AVATAR_GRADIENTS = [
@@ -841,6 +938,11 @@
             onlyMyTasks: false,
             expandedCols: { neu: false, arbeit: false, pause: false, test: false, fertig: false },
             activeQuickAddCol: null,
+            mobileCol: 'neu',
+            focusFilter: null,
+            view: 'dashboard',
+            hasCalendar: false,
+            calendar: { events: null, error: null, loadedAt: 0, loading: false, editing: false },
             modalSubtasks: [],
             editingSubIdx: null,
             editingCommentIdx: null,
@@ -971,8 +1073,16 @@
             if (state.detailTaskId && state.editingSubIdx === null && state.editingCommentIdx === null) renderDetailDrawer();
         }
 
-        function getSmartDateInfo(deadlineStr, isDone) {
+        const VALID_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+        function taskDateInfo(t, isDone = t.status === 'fertig') {
+            return getSmartDateInfo(t.deadline, isDone, t.deadlineTime);
+        }
+
+        function getSmartDateInfo(deadlineStr, isDone, time = '') {
             if (!deadlineStr) return null;
+            if (!VALID_TIME.test(time || '')) time = '';
+            const at = time ? ' ' + time : '';
             const parts = deadlineStr.split('-').map(Number);
             if (parts.length !== 3) return { label: formatDateShort(deadlineStr), badgeClass: 'text-slate-400' };
 
@@ -982,16 +1092,24 @@
             const diffDays = Math.round((target - today) / 86400000);
 
             if (isDone) return { label: formatDateShort(deadlineStr), badgeClass: 'text-slate-400' };
-            if (diffDays === -2) return { label: 'Vorgestern', badgeClass: 'bg-rose-500/12 text-rose-500 px-2 py-0.5 rounded-full font-semibold' };
-            if (diffDays < -2) return { label: 'Überfällig', badgeClass: 'bg-rose-500/12 text-rose-500 px-2 py-0.5 rounded-full font-semibold' };
-            if (diffDays === -1) return { label: 'Gestern', badgeClass: 'bg-rose-500/12 text-rose-500 px-2 py-0.5 rounded-full font-semibold' };
-            if (diffDays === 0) return { label: 'Heute', badgeClass: 'bg-blue-500/15 text-blue-500 px-2 py-0.5 rounded-full font-semibold' };
-            if (diffDays === 1) return { label: 'Morgen', badgeClass: 'bg-indigo-500/12 text-indigo-500 px-2 py-0.5 rounded-full font-semibold' };
+            // Heute mit Uhrzeit, die schon vorbei ist → überfällig
+            if (diffDays === 0 && time) {
+                const [hh, mm] = time.split(':').map(Number);
+                if (now.getHours() * 60 + now.getMinutes() >= hh * 60 + mm) {
+                    return { label: `Seit ${time} überfällig`, short: `seit ${time}`, badgeClass: 'bg-rose-500/10 text-rose-500 px-2 py-0.5 rounded-full font-semibold', overdue: true };
+                }
+            }
+            if (diffDays < 0) {
+                const days = -diffDays;
+                return { label: days === 1 ? '1 Tag überfällig' : `${days} Tage überfällig`, short: `${days} T. überfällig`, badgeClass: 'bg-rose-500/10 text-rose-500 px-2 py-0.5 rounded-full font-semibold', overdue: true };
+            }
+            if (diffDays === 0) return { label: 'Heute' + at, dueToday: true, badgeClass: 'bg-blue-500/15 text-blue-500 px-2 py-0.5 rounded-full font-semibold' };
+            if (diffDays === 1) return { label: 'Morgen' + at, badgeClass: 'bg-indigo-500/10 text-indigo-500 px-2 py-0.5 rounded-full font-semibold' };
             if (diffDays <= 6) {
                 const weekday = target.toLocaleDateString('de-DE', { weekday: 'long' });
-                return { label: weekday, badgeClass: 'text-slate-500' };
+                return { label: weekday + at, short: time ? weekday.slice(0, 2) + '.' + at : '', badgeClass: 'text-slate-500' };
             }
-            return { label: formatDateShort(deadlineStr), badgeClass: 'text-slate-400' };
+            return { label: formatDateShort(deadlineStr) + at, badgeClass: 'text-slate-400' };
         }
 
         // =========================================================================
@@ -1016,7 +1134,7 @@
                 state.lastDataSignature = computeSignature(state.tasks, state.teams, state.users, state.activities);
                 localStorage.setItem('hg_v3_cache', JSON.stringify({
                     tasks: state.tasks, teams: state.teams, users: state.users,
-                    activities: state.activities.slice(0, 100), activeTeamId: state.activeTeamId
+                    activities: state.activities.slice(0, 100), activeTeamId: state.activeTeamId, hasCalendar: state.hasCalendar
                 }));
                 if (state.user) localStorage.setItem('hg_v3_user', JSON.stringify(state.user));
             } catch (e) {}
@@ -1030,11 +1148,12 @@
                 const c = localStorage.getItem('hg_v3_cache');
                 if (c) {
                     const p = JSON.parse(c);
-                    if (p.tasks) state.tasks = p.tasks;
+                    if (p.tasks) state.tasks = p.tasks.map(normalizeTask);
                     if (p.teams && p.teams.length) state.teams = p.teams;
                     if (p.users) state.users = p.users;
                     if (p.activities) state.activities = p.activities;
                     if (p.activeTeamId) state.activeTeamId = p.activeTeamId;
+                    state.hasCalendar = !!p.hasCalendar;
                     state.lastDataSignature = computeSignature(state.tasks, state.teams, state.users, state.activities);
                 }
                 loadSeenMap();
@@ -1051,12 +1170,43 @@
             state.activeTeamId = 'team-main';
             state.lastDataSignature = '';
             state.saveFailed = false;
+            state.hasCalendar = false;
+            state.calendar = { events: null, error: null, loadedAt: 0, loading: false, editing: false };
             clearTimeout(retryTimer);
             localStorage.removeItem('hg_v3_user');
             localStorage.removeItem('hg_v3_cache');
         }
 
+        // Position in der Spalte. Alte Aufgaben ohne Wert sortieren nach ihrer letzten Änderung.
+        function sortKey(t) {
+            return Number(t.sortOrder) || new Date(t.updatedAt || t.createdAt || 0).getTime();
+        }
+
+        function bySortKey(a, b) { return sortKey(b) - sortKey(a); }
+
+        // Neu angelegt oder in eine andere Spalte verschoben → oben einsortieren.
+        function moveToTop(task) { task.sortOrder = Date.now(); }
+
+        function newId() { return crypto.randomUUID(); }
+
+        // Gleiche Regel wie withIds() in Code.gs: alte Einträge ohne ID bekommen ihre Position als ID.
+        function withIds(list) {
+            return (Array.isArray(list) ? list : []).map((x, i) => (x && x.id ? x : { ...x, id: 'l' + i }));
+        }
+
+        function normalizeTask(t) {
+            return { ...t, deadline: normalizeDeadline(t.deadline), unterpunkte: withIds(t.unterpunkte), comments: withIds(t.comments) };
+        }
+
+        // Unterpunkte und Kommentare gehen als einzelne Änderungen an den Server, nie als ganze Liste –
+        // so überschreibt niemand die Kommentare eines Kollegen.
+        function saveListOps(task, list, ops, log) {
+            return saveChange({ action: 'listOps', taskId: task.id, list, ops, updatedAt: task.updatedAt, log });
+        }
+
         function touchTaskLocally(task) {
+            // Platz festhalten, bevor sich updatedAt ändert – Bearbeiten verschiebt die Karte nicht mehr.
+            if (!Number(task.sortOrder)) task.sortOrder = sortKey(task);
             task.updatedAt = new Date().toISOString();
             state.localTouchedIds.add(task.id);
             markTaskAsRead(task);
@@ -1258,11 +1408,16 @@
                 if (data.status !== 'ok') throw new Error(data.message);
                 if (data.status === 'ok') {
                     const newTasks = Array.isArray(data.tasks)
-                        ? data.tasks.map(t => ({ ...t, deadline: normalizeDeadline(t.deadline) }))
+                        ? data.tasks.map(normalizeTask)
                         : state.tasks;
                     const newTeams = (Array.isArray(data.teams) && data.teams.length) ? data.teams : state.teams;
                     const newActivities = Array.isArray(data.activities) ? data.activities : state.activities;
                     const newUsers = Array.isArray(data.users) ? data.users : state.users;
+                    if (data.me && !!data.me.hasCalendar !== state.hasCalendar) {
+                        state.hasCalendar = !!data.me.hasCalendar;
+                        saveCache();
+                        if (state.hasCalendar) loadCalendar(); else renderCalendar();
+                    }
 
                     const newSig = computeSignature(newTasks, newTeams, newUsers, newActivities);
                     if (newSig !== state.lastDataSignature) {
@@ -1460,7 +1615,7 @@
                         </div>
                         <div class="flex items-center gap-1.5">
                             ${!isActive ? `<button onclick="switchTeam('${t.id}');closeModal('teamModal')" class="btn-glass px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-700">Öffnen</button>` : ''}
-                            ${t.id !== 'team-main' ? (
+                            ${t.id !== 'team-main' && (t.createdBy || '').toLowerCase() === (state.user?.name || '').toLowerCase() ? (
                                 isConfirming
                                 ? `<button onclick="executeDeleteTeam('${t.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500 text-white text-[11px] font-semibold shadow-sm">Löschen?</button>
                                    <button onclick="state.confirmDeleteTeamId=null;renderTeamModalList()" class="btn-glass px-2 py-1.5 rounded-xl text-[11px] text-slate-500">Abbr.</button>`
@@ -1570,7 +1725,8 @@
                 comments: [],
                 createdBy: assignee,
                 createdAt: now,
-                updatedAt: now
+                updatedAt: now,
+                sortOrder: Date.now()
             };
 
             state.tasks.unshift(newTask);
@@ -1603,6 +1759,7 @@
 
         function openTaskModal(editId = null, defaultStatus = 'neu') {
             document.getElementById('taskForm').reset();
+            document.getElementById('taskDeadlineTime').disabled = true;
             document.getElementById('taskEditId').value = '';
             document.getElementById('taskDefaultStatus').value = defaultStatus;
             document.getElementById('taskModalTitle').textContent = editId ? 'Aufgabe bearbeiten' : 'Neue Aufgabe';
@@ -1618,7 +1775,11 @@
                     document.getElementById('taskTitle').value = t.titel;
                     document.getElementById('taskDesc').value = t.beschreibung;
                     document.getElementById('taskDeadline').value = t.deadline;
-                    document.getElementById('taskCategory').value = t.kategorie;
+                    document.getElementById('taskDeadlineTime').value = t.deadlineTime || '';
+                    document.getElementById('taskDeadlineTime').disabled = !t.deadline;
+                    const catSel = document.getElementById('taskCategory');
+                    if (t.kategorie && ![...catSel.options].some(o => o.value === t.kategorie)) catSel.add(new Option(t.kategorie, t.kategorie));
+                    catSel.value = t.kategorie;
                     document.getElementById('taskPrio').value = t.prio;
                     defaultAssignee = t.mitarbeiter || '';
                     state.modalSubtasks = (t.unterpunkte || []).map(s => ({ ...s }));
@@ -1655,7 +1816,7 @@
             const inp = document.getElementById('modalSubInput');
             const text = inp.value.trim();
             if (!text) return;
-            state.modalSubtasks.push({ titel: text, done: false });
+            state.modalSubtasks.push({ id: newId(), titel: text, done: false });
             inp.value = '';
             renderModalSubtasks();
             inp.focus();
@@ -1673,7 +1834,7 @@
             if (!titel) return;
 
             const pendingSub = document.getElementById('modalSubInput')?.value.trim();
-            if (pendingSub) state.modalSubtasks.push({ titel: pendingSub, done: false });
+            if (pendingSub) state.modalSubtasks.push({ id: newId(), titel: pendingSub, done: false });
 
             const mitarbeiter = document.getElementById('taskAssigneeSelect').value;
 
@@ -1682,6 +1843,7 @@
                 beschreibung: document.getElementById('taskDesc').value.trim(),
                 mitarbeiter,
                 deadline: document.getElementById('taskDeadline').value,
+                deadlineTime: document.getElementById('taskDeadline').value && VALID_TIME.test(document.getElementById('taskDeadlineTime').value) ? document.getElementById('taskDeadlineTime').value : '',
                 kategorie: document.getElementById('taskCategory').value,
                 prio: document.getElementById('taskPrio').value,
                 unterpunkte: state.modalSubtasks
@@ -1693,6 +1855,14 @@
             if (editId) {
                 const idx = state.tasks.findIndex(t => t.id === editId);
                 if (idx !== -1) {
+                    // Im Formular kann man Teilschritte nur hinzufügen und entfernen.
+                    const keptIds = new Set(state.modalSubtasks.map(s => s.id));
+                    const oldSubs = state.tasks[idx].unterpunkte || [];
+                    const oldIds = new Set(oldSubs.map(s => s.id));
+                    const subOps = [
+                        ...oldSubs.filter(s => !keptIds.has(s.id)).map(s => ({ op: 'remove', id: s.id })),
+                        ...state.modalSubtasks.filter(s => !oldIds.has(s.id)).map(item => ({ op: 'add', item }))
+                    ];
                     state.tasks[idx] = { ...state.tasks[idx], ...payloadFields };
                     touchTaskLocally(state.tasks[idx]);
                     const log = logActivityLocal('hat Aufgabe bearbeitet', titel);
@@ -1701,6 +1871,7 @@
                     if (state.detailTaskId === editId) renderDetailDrawer();
                     showToast('Aufgabe aktualisiert', 'success');
                     await saveChange({ action: 'updateTask', task: state.tasks[idx], log });
+                    if (subOps.length) await saveListOps(state.tasks[idx], 'unterpunkte', subOps);
                 }
             } else {
                 const now = new Date().toISOString();
@@ -1712,7 +1883,8 @@
                     comments: [],
                     createdBy: state.user?.name || '',
                     createdAt: now,
-                    updatedAt: now
+                    updatedAt: now,
+                    sortOrder: Date.now()
                 };
                 state.tasks.unshift(newTask);
                 touchTaskLocally(newTask);
@@ -1818,6 +1990,7 @@
             if (!t || t.status === newStatus) return;
             t.status = newStatus;
             touchTaskLocally(t);
+            moveToTop(t);
             const log = logActivityLocal(`hat nach "${statusLabel(newStatus)}" verschoben`, t.titel);
             state.shouldAnimateCards = false;
             saveCache();
@@ -1899,25 +2072,20 @@
             const targetIdx = colTasks.findIndex(t => t.id === targetId);
             if (targetIdx === -1) return;
 
-            const getTs = t => new Date(t.updatedAt || t.createdAt || 0).getTime();
-            let newTs;
+            // Neue Position = Mitte zwischen den Nachbarn. updatedAt bleibt das echte Änderungsdatum.
+            let above, below;
             if (dropBefore) {
-                const afterTs = getTs(colTasks[targetIdx]);
-                const beforeTs = targetIdx > 0 ? getTs(colTasks[targetIdx - 1]) : afterTs + 60000;
-                newTs = Math.round((beforeTs + afterTs) / 2);
+                below = sortKey(colTasks[targetIdx]);
+                above = targetIdx > 0 ? sortKey(colTasks[targetIdx - 1]) : below + 60000;
             } else {
-                const beforeTs = getTs(colTasks[targetIdx]);
-                const afterTs = targetIdx < colTasks.length - 1 ? getTs(colTasks[targetIdx + 1]) : beforeTs - 60000;
-                newTs = Math.round((beforeTs + afterTs) / 2);
+                above = sortKey(colTasks[targetIdx]);
+                below = targetIdx < colTasks.length - 1 ? sortKey(colTasks[targetIdx + 1]) : above - 60000;
             }
 
             const statusChanged = draggedTask.status !== targetStatus;
-            // Sonst erbt frisch Erledigtes das Alter der Nachbarkarte und landet zu früh im Archiv.
-            if (statusChanged && targetStatus === 'fertig') newTs = Date.now();
             draggedTask.status = targetStatus;
-            draggedTask.updatedAt = new Date(newTs).toISOString();
-            state.localTouchedIds.add(draggedTask.id);
-            markTaskAsRead(draggedTask);
+            touchTaskLocally(draggedTask);
+            draggedTask.sortOrder = (above + below) / 2;
 
             const log = statusChanged ? logActivityLocal(`hat nach "${statusLabel(targetStatus)}" verschoben`, draggedTask.titel) : null;
             state.shouldAnimateCards = false;
@@ -1938,6 +2106,7 @@
 
             task.status = targetStatus;
             touchTaskLocally(task);
+            moveToTop(task);
             const log = logActivityLocal(`hat nach "${statusLabel(targetStatus)}" verschoben`, task.titel);
             state.shouldAnimateCards = false;
             saveCache();
@@ -1980,10 +2149,13 @@
             document.getElementById('detailStatusSelect').value = t.status;
             populateAssigneeSelect(document.getElementById('detailAssigneeSelect'), t.mitarbeiter || '');
 
-            const dateInfo = getSmartDateInfo(t.deadline, t.status === 'fertig');
+            const dateInfo = taskDateInfo(t);
+            const fullDate = t.deadline && /^\d{4}-\d{2}-\d{2}$/.test(t.deadline)
+                ? new Date(t.deadline + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + (VALID_TIME.test(t.deadlineTime || '') ? `, ${t.deadlineTime} Uhr` : '')
+                : '';
             document.getElementById('detailDeadline').innerHTML = dateInfo
-                ? `<span class="${dateInfo.badgeClass}">${escapeHtml(dateInfo.label)}</span>`
-                : 'Kein Datum';
+                ? `<span class="${dateInfo.badgeClass}">${escapeHtml(dateInfo.label)}</span>${fullDate && fullDate !== dateInfo.label ? `<span class="block text-[11px] font-normal text-slate-500 mt-1">${escapeHtml(fullDate)}</span>` : ''}`
+                : '<span class="text-slate-400">Kein Datum</span>';
 
             const prioEl = document.getElementById('detailPrio');
             const prioMap = {
@@ -2061,7 +2233,7 @@
                                     <span class="font-semibold text-slate-800">${escapeHtml(c.author)}</span>
                                 </div>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-slate-400">${escapeHtml(c.time)}</span>
+                                    <span class="text-slate-400" title="${escapeHtml(formatCommentTime(c.time, true))}">${escapeHtml(formatCommentTime(c.time))}</span>
                                     <button onclick="startInlineCommentEdit(${i})" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-blue-500 p-0.5 transition-opacity" title="Bearbeiten"><i data-lucide="pencil" class="w-3 h-3"></i></button>
                                     <button onclick="deleteComment(${i})" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 p-0.5 transition-opacity" title="Löschen"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
                                 </div>
@@ -2092,6 +2264,7 @@
             if (!t) return;
             t.status = newStatus;
             touchTaskLocally(t);
+            moveToTop(t);
             const log = logActivityLocal(`hat nach "${statusLabel(newStatus)}" verschoben`, t.titel);
             state.shouldAnimateCards = false;
             saveCache();
@@ -2118,8 +2291,9 @@
             const text = inp.value.trim();
             const t = state.tasks.find(x => x.id === state.detailTaskId);
             if (!text || !t) return;
+            const item = { id: newId(), titel: text, done: false };
             t.unterpunkte = t.unterpunkte || [];
-            t.unterpunkte.push({ titel: text, done: false });
+            t.unterpunkte.push(item);
             touchTaskLocally(t);
             inp.value = '';
             const log = logActivityLocal(`hat Teilschritt „${text}“ hinzugefügt`, t.titel);
@@ -2127,7 +2301,7 @@
             saveCache();
             renderDetailDrawer();
             renderBoard();
-            await saveChange({ action: 'updateTask', task: t, log });
+            await saveListOps(t, 'unterpunkte', [{ op: 'add', item }], log);
         }
 
         async function toggleSubtask(idx) {
@@ -2144,7 +2318,7 @@
             saveCache();
             renderDetailDrawer();
             renderBoard();
-            await saveChange({ action: 'updateTask', task: t, log });
+            await saveListOps(t, 'unterpunkte', [{ op: 'patch', id: sub.id, fields: { done: sub.done } }], log);
         }
 
         function startInlineSubEdit(idx) {
@@ -2183,7 +2357,7 @@
             saveCache();
             renderDetailDrawer();
             renderBoard();
-            await saveChange({ action: 'updateTask', task: t, log });
+            await saveListOps(t, 'unterpunkte', [{ op: 'patch', id: t.unterpunkte[idx].id, fields: { titel: newVal } }], log);
         }
 
         async function removeSubtask(idx) {
@@ -2208,10 +2382,11 @@
                 saveCache();
                 if (state.detailTaskId === taskId) renderDetailDrawer();
                 renderBoard();
-                await saveChange({ action: 'updateTask', task: target, log: undoLog });
+                const before = target.unterpunkte[idx + 1]?.id || null;
+                await saveListOps(target, 'unterpunkte', [{ op: 'add', item: removed, before }], undoLog);
             });
 
-            await saveChange({ action: 'updateTask', task: t, log });
+            await saveListOps(t, 'unterpunkte', [{ op: 'remove', id: removed.id }], log);
         }
 
         function onSubDragStart(e, idx) {
@@ -2235,7 +2410,8 @@
             touchTaskLocally(t);
             saveCache();
             renderDetailDrawer();
-            await saveChange({ action: 'updateTask', task: t });
+            const before = t.unterpunkte[targetIdx + 1]?.id || null;
+            await saveListOps(t, 'unterpunkte', [{ op: 'move', id: moved.id, before }]);
         }
 
         // =========================================================================
@@ -2355,12 +2531,14 @@
             const text = inp.value.trim();
             const t = state.tasks.find(x => x.id === state.detailTaskId);
             if (!text || !t) return;
-            t.comments = t.comments || [];
-            t.comments.push({
+            const item = {
+                id: newId(),
                 author: state.user?.name || 'Team',
                 text,
-                time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
-            });
+                time: new Date().toISOString()
+            };
+            t.comments = t.comments || [];
+            t.comments.push(item);
             touchTaskLocally(t);
             inp.value = '';
             const log = logActivityLocal('hat kommentiert bei', t.titel);
@@ -2368,7 +2546,7 @@
             saveCache();
             renderDetailDrawer();
             renderBoard();
-            await saveChange({ action: 'updateTask', task: t, log });
+            await saveListOps(t, 'comments', [{ op: 'add', item }], log);
         }
 
         function startInlineCommentEdit(idx) {
@@ -2391,7 +2569,7 @@
             touchTaskLocally(t);
             saveCache();
             renderDetailDrawer();
-            await saveChange({ action: 'updateTask', task: t });
+            await saveListOps(t, 'comments', [{ op: 'patch', id: t.comments[idx].id, fields: { text: newText } }]);
         }
 
         async function deleteComment(idx) {
@@ -2413,10 +2591,11 @@
                 saveCache();
                 if (state.detailTaskId === taskId) renderDetailDrawer();
                 renderBoard();
-                await saveChange({ action: 'updateTask', task: target });
+                const before = target.comments[idx + 1]?.id || null;
+                await saveListOps(target, 'comments', [{ op: 'add', item: removed, before }]);
             });
 
-            await saveChange({ action: 'updateTask', task: t });
+            await saveListOps(t, 'comments', [{ op: 'remove', id: removed.id }]);
         }
 
         function editCurrentTask() {
@@ -2486,6 +2665,570 @@
         // =========================================================================
         // RENDERING
         // =========================================================================
+        // =========================================================================
+        // ZENTRALE: ANSICHTEN (Dashboard · Teamboard · Kalender)
+        // =========================================================================
+        const VIEWS = ['dashboard', 'board', 'kalender'];
+
+        function setView(view) {
+            if (!VIEWS.includes(view)) view = 'dashboard';
+            state.view = view;
+            document.querySelectorAll('.app-view').forEach(el => el.classList.toggle('hidden', el.id !== 'view-' + view));
+            document.querySelectorAll('[data-board-only]').forEach(el => el.classList.toggle('view-hide', view !== 'board'));
+            document.querySelectorAll('[data-view]').forEach(el => {
+                if (el.dataset.view === view) el.setAttribute('aria-current', 'page');
+                else el.removeAttribute('aria-current');
+            });
+            if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
+            try { localStorage.setItem('hg_v3_view', view); } catch (e) {}
+            if (view === 'board') { state.shouldAnimateCards = true; renderBoard(); }
+            if (view === 'dashboard') renderDashboard();
+            if (view === 'kalender') renderCalendar();
+            if (view !== 'board' && state.hasCalendar) loadCalendar();
+            window.scrollTo({ top: 0 });
+            lucide.createIcons();
+        }
+
+        window.addEventListener('hashchange', () => {
+            const v = location.hash.slice(1);
+            if (VIEWS.includes(v) && v !== state.view) setView(v);
+        });
+
+        // Öffnet eine Aufgabe aus Dashboard/Kalender – auch wenn sie in einem anderen Team liegt.
+        function openTaskAnywhere(id) {
+            const t = state.tasks.find(x => x.id === id);
+            if (!t) return;
+            const teamId = t.teamId || 'team-main';
+            if (teamId !== state.activeTeamId && (state.user?.joinedTeams || []).includes(teamId)) {
+                state.activeTeamId = teamId;
+                saveCache();
+                renderTeamSelect();
+            }
+            openDetailDrawer(id);
+        }
+
+        function openBoardFiltered(kind) {
+            state.focusFilter = ['overdue', 'today', 'review'].includes(kind) ? kind : null;
+            if (kind === 'mine' && !state.onlyMyTasks) toggleMyTasksFilter();
+            if (kind !== 'mine' && state.onlyMyTasks) toggleMyTasksFilter();
+            setView('board');
+        }
+
+        // =========================================================================
+        // DASHBOARD
+        // =========================================================================
+        const STATUS_DOT = { neu: 'bg-slate-400', arbeit: 'bg-blue-500', pause: 'bg-violet-500', test: 'bg-amber-500', fertig: 'bg-emerald-500' };
+
+        function isMine(t) {
+            return !!state.user && (t.mitarbeiter || '').toLowerCase() === state.user.name.toLowerCase();
+        }
+
+        // Dashboard zeigt alle eigenen Teams; das Archiv bleibt außen vor.
+        function dashTasks() {
+            const myTeams = state.user?.joinedTeams || ['team-main'];
+            return state.tasks.filter(t => myTeams.includes(t.teamId || 'team-main') && !isArchived(t));
+        }
+
+        function byDeadline(a, b) {
+            const da = (a.deadline || '9999-12-31') + (a.deadlineTime || '99:99'), db = (b.deadline || '9999-12-31') + (b.deadlineTime || '99:99');
+            if (da !== db) return da < db ? -1 : 1;
+            const prio = { hoch: 0, mittel: 1, niedrig: 2 };
+            return (prio[a.prio] ?? 1) - (prio[b.prio] ?? 1) || bySortKey(a, b);
+        }
+
+        function teamName(id) {
+            return state.teams.find(t => t.id === (id || 'team-main'))?.name || '';
+        }
+
+        function dashTaskRow(t, { showAssignee = true } = {}) {
+            const dateInfo = taskDateInfo(t);
+            const multiTeam = (state.user?.joinedTeams || []).length > 1;
+            const meta = [
+                statusLabel(t.status || 'neu'),
+                showAssignee ? (t.mitarbeiter ? t.mitarbeiter.split(/\s+/)[0] : 'Nicht zugewiesen') : '',
+                multiTeam ? teamName(t.teamId) : ''
+            ].filter(Boolean).join(' · ');
+            return `
+                <button type="button" class="dash-row" onclick="openTaskAnywhere('${t.id}')">
+                    <span class="w-2 h-2 rounded-full shrink-0 ${STATUS_DOT[t.status] || STATUS_DOT.neu}" aria-hidden="true"></span>
+                    <span class="min-w-0 flex-1">
+                        <span class="flex items-center gap-1.5">
+                            ${t.prio === 'hoch' ? '<i data-lucide="flame" class="w-3.5 h-3.5 text-rose-500 shrink-0" aria-label="Hohe Priorität"></i>' : ''}
+                            <span class="block text-[13px] font-semibold text-slate-900 truncate">${escapeHtml(t.titel)}</span>
+                        </span>
+                        <span class="block text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(meta)}</span>
+                    </span>
+                    ${dateInfo ? `<span class="text-[11px] font-medium shrink-0 whitespace-nowrap ${dateInfo.badgeClass}">${escapeHtml(dateInfo.short || dateInfo.label)}</span>` : ''}
+                </button>`;
+        }
+
+        function dashEmpty(icon, text) {
+            return `<div class="flex items-center gap-2.5 px-3 py-3 text-xs text-slate-500"><i data-lucide="${icon}" class="w-4 h-4 text-emerald-500"></i>${text}</div>`;
+        }
+
+        function relativeTime(iso) {
+            const diff = (Date.now() - new Date(iso).getTime()) / 60000;
+            if (isNaN(diff)) return '';
+            if (diff < 1) return 'gerade eben';
+            if (diff < 60) return `vor ${Math.round(diff)} Min.`;
+            if (diff < 60 * 24 && new Date(iso).toDateString() === new Date().toDateString()) return `vor ${Math.round(diff / 60)} Std.`;
+            return formatCommentTime(iso);
+        }
+
+        function renderDashboard() {
+            if (state.view !== 'dashboard') return;
+            const now = new Date();
+            const h = now.getHours();
+            const first = state.user?.name?.split(/\s+/)[0] || '';
+            document.getElementById('dashDate').textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+            document.getElementById('dashGreeting').textContent = `${h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'}${first ? ', ' + first : ''}`;
+
+            const tasks = dashTasks();
+            const overdue = tasks.filter(FOCUS.overdue.test).sort(byDeadline);
+            const today = tasks.filter(FOCUS.today.test).sort(byDeadline);
+            const mine = tasks.filter(t => isMine(t) && t.status !== 'fertig').sort(byDeadline);
+            const review = tasks.filter(FOCUS.review.test).sort(bySortKey);
+            const eventsToday = state.hasCalendar ? calendarEventsOn(new Date()) : [];
+
+            const parts = [];
+            if (overdue.length) parts.push(`${overdue.length} ${overdue.length === 1 ? 'Aufgabe ist' : 'Aufgaben sind'} überfällig`);
+            if (today.length) parts.push(`${today.length} heute fällig`);
+            if (state.hasCalendar && state.calendar.events) parts.push(eventsToday.length ? `${eventsToday.length} ${eventsToday.length === 1 ? 'Termin' : 'Termine'} heute` : 'keine Termine heute');
+            document.getElementById('dashSummary').textContent = parts.length ? parts.join(' · ') + '.' : 'Alles im Plan – nichts überfällig, nichts heute fällig.';
+
+            const stat = (key, n, label, icon, tone, action) => `
+                <button type="button" onclick="${action}" class="liquid-column rounded-[20px] p-4 text-left hover:-translate-y-0.5 transition-transform">
+                    <span class="flex items-center justify-between">
+                        <span class="w-8 h-8 rounded-xl flex items-center justify-center ${tone}"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400"></i>
+                    </span>
+                    <span class="block text-2xl font-bold tracking-tight text-slate-900 tabular-nums mt-3">${n}</span>
+                    <span class="block text-xs font-medium text-slate-500">${label}</span>
+                </button>`;
+            document.getElementById('dashStats').innerHTML = [
+                stat('overdue', overdue.length, 'Überfällig', 'alert-circle', 'bg-rose-500/10 text-rose-500', "openBoardFiltered('overdue')"),
+                stat('today', today.length, 'Heute fällig', 'calendar-clock', 'bg-blue-500/10 text-blue-500', "openBoardFiltered('today')"),
+                stat('mine', mine.length, 'Meine offenen', 'user-check', 'bg-violet-500/10 text-violet-500', "openBoardFiltered('mine')"),
+                stat('review', review.length, 'Zur Prüfung', 'eye', 'bg-amber-500/15 text-amber-600', "openBoardFiltered('review')")
+            ].join('');
+
+            const attention = [...overdue, ...today];
+            document.getElementById('dashAttention').innerHTML = attention.length
+                ? attention.slice(0, 8).map(t => dashTaskRow(t)).join('') + (attention.length > 8 ? `<button type="button" onclick="openBoardFiltered('overdue')" class="w-full text-xs font-semibold text-blue-500 py-2">+ ${attention.length - 8} weitere</button>` : '')
+                : dashEmpty('check-circle-2', 'Nichts überfällig und nichts für heute fällig.');
+
+            document.getElementById('dashMine').innerHTML = mine.length
+                ? mine.slice(0, 6).map(t => dashTaskRow(t, { showAssignee: false })).join('') + (mine.length > 6 ? `<button type="button" onclick="openBoardFiltered('mine')" class="w-full text-xs font-semibold text-blue-500 py-2">+ ${mine.length - 6} weitere</button>` : '')
+                : dashEmpty('check-circle-2', 'Dir ist gerade nichts zugewiesen.');
+
+            document.getElementById('dashReview').innerHTML = review.length
+                ? review.slice(0, 5).map(t => dashTaskRow(t)).join('')
+                : dashEmpty('check-circle-2', 'Nichts wartet auf Prüfung.');
+
+            const myTeams = state.user?.joinedTeams || ['team-main'];
+            const acts = state.activities.filter(a => myTeams.includes(a.teamId || 'team-main')).slice(0, 7);
+            document.getElementById('dashActivity').innerHTML = acts.length ? acts.map(a => {
+                const task = state.tasks.find(t => t.titel === a.ziel && (t.teamId || 'team-main') === (a.teamId || 'team-main'));
+                const init = (a.user || '?').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+                return `
+                    <button type="button" class="dash-row !items-start !py-2" ${task ? `onclick="openTaskAnywhere('${task.id}')"` : 'onclick="openReportDrawer()"'}>
+                        <span class="w-6 h-6 rounded-full text-white text-[9px] font-bold flex items-center justify-center shrink-0 mt-0.5" style="${getUserAvatarStyle(a.user)}" aria-hidden="true">${escapeHtml(init)}</span>
+                        <span class="min-w-0 flex-1 text-xs leading-relaxed">
+                            <span class="font-semibold text-slate-800">${escapeHtml((a.user || '').split(/\s+/)[0])}</span>
+                            <span class="text-slate-500">${escapeHtml(a.aktion)}</span>
+                            ${a.ziel ? `<span class="font-medium text-slate-800">„${escapeHtml(a.ziel)}“</span>` : ''}
+                            <span class="block text-[10px] text-slate-400">${escapeHtml(relativeTime(a.time))}</span>
+                        </span>
+                    </button>`;
+            }).join('') : dashEmpty('activity', 'Noch keine Aktivität.');
+
+            document.getElementById('dashCalendar').innerHTML = renderDashCalendar(eventsToday);
+            lucide.createIcons();
+        }
+
+        function renderDashCalendar(eventsToday) {
+            if (!state.hasCalendar) {
+                return `<button type="button" onclick="setView('kalender')" class="w-full p-4 rounded-2xl glass-subsurface text-left hover:bg-white transition-colors">
+                    <span class="flex items-center gap-2 text-xs font-semibold text-slate-800"><i data-lucide="link" class="w-4 h-4 text-violet-500"></i>Outlook-Kalender verbinden</span>
+                    <span class="block text-[11px] text-slate-500 mt-1 leading-relaxed">Dann siehst du hier deine Termine von heute.</span>
+                </button>`;
+            }
+            if (state.calendar.error) return `<div class="px-3 py-3 text-xs text-rose-500">${escapeHtml(state.calendar.error)}</div>`;
+            if (!state.calendar.events) return `<div class="px-3 py-3 text-xs text-slate-400">Lädt Termine…</div>`;
+            const now = Date.now();
+            const upcoming = eventsToday.filter(e => e.allDay || e.end.getTime() > now);
+            if (!upcoming.length) {
+                const next = state.calendar.events.find(e => e.start.getTime() > now && !e.allDay);
+                return dashEmpty('coffee', eventsToday.length ? 'Für heute sind alle Termine vorbei.' : 'Heute keine Termine.') +
+                    (next ? `<div class="px-3 pb-2 text-[11px] text-slate-500">Nächster: <span class="font-semibold text-slate-700">${escapeHtml(next.title)}</span> · ${escapeHtml(formatEventDay(next.start))}, ${escapeHtml(formatEventTime(next.start))}</div>` : '');
+            }
+            return upcoming.slice(0, 5).map(e => calendarEventRow(e, { compact: true })).join('');
+        }
+
+        // =========================================================================
+        // KALENDER: OUTLOOK „KALENDER VERÖFFENTLICHEN“ (ICS)
+        // =========================================================================
+        const CAL_DAYS = 14;
+
+        async function loadCalendar(force = false) {
+            if (!state.user || !state.hasCalendar || state.calendar.loading) return;
+            if (!force && state.calendar.loadedAt && Date.now() - state.calendar.loadedAt < 5 * 60000) return;
+            state.calendar.loading = true;
+            const token = state.user.token;
+            const data = await sendRequest({ action: 'getCalendar' }, token);
+            state.calendar.loading = false;
+            if (data.status === 'auth') { handleSessionExpired(token); return; }
+            if (data.status === 'offline') {
+                if (!state.calendar.events) state.calendar.error = 'Kalender gerade nicht erreichbar.';
+            } else if (data.status !== 'ok') {
+                state.calendar.error = data.message || 'Kalender konnte nicht geladen werden.';
+            } else {
+                const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - 1);
+                const to = new Date(from); to.setDate(to.getDate() + 90);
+                try {
+                    state.calendar.events = data.ics ? parseIcsEvents(data.ics, from, to) : [];
+                    state.calendar.error = null;
+                } catch (e) {
+                    console.warn('ICS', e);
+                    state.calendar.error = 'Kalender konnte nicht gelesen werden.';
+                }
+                state.calendar.loadedAt = Date.now();
+            }
+            renderDashboard();
+            renderCalendar();
+        }
+
+        async function connectCalendar(e) {
+            e?.preventDefault();
+            const inp = document.getElementById('calUrlInput');
+            const url = inp.value.trim();
+            if (!url) return;
+            const btn = document.getElementById('calConnectBtn');
+            btn.disabled = true; btn.textContent = 'Prüfe…';
+            const res = await apiPost({ action: 'setCalendarUrl', url });
+            btn.disabled = false; btn.textContent = 'Verbinden';
+            if (res.status !== 'ok') {
+                if (res.status === 'offline') showToast('Keine Verbindung – bitte erneut versuchen', 'error');
+                return;
+            }
+            state.hasCalendar = true;
+            state.calendar = { events: null, error: null, loadedAt: 0, loading: false, editing: false };
+            saveCache();
+            showToast('Kalender verbunden', 'success');
+            renderCalendar();
+            loadCalendar(true);
+        }
+
+        async function disconnectCalendar() {
+            if (!confirm('Kalender trennen? Der Link wird gelöscht – du kannst ihn jederzeit neu einfügen.')) return;
+            const res = await apiPost({ action: 'setCalendarUrl', url: '' });
+            if (res.status !== 'ok') return;
+            state.hasCalendar = false;
+            state.calendar = { events: null, error: null, loadedAt: 0, loading: false, editing: false };
+            saveCache();
+            renderCalendar();
+            showToast('Kalender getrennt', 'info');
+        }
+
+        function formatEventTime(d) { return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
+
+        function formatEventDay(d) {
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const day = new Date(d); day.setHours(0, 0, 0, 0);
+            const diff = Math.round((day - today) / 86400000);
+            if (diff === 0) return 'Heute';
+            if (diff === 1) return 'Morgen';
+            return d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+        }
+
+        function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+
+        function calendarEventsOn(day) {
+            const start = new Date(day); start.setHours(0, 0, 0, 0);
+            const end = new Date(start); end.setDate(end.getDate() + 1);
+            return (state.calendar.events || []).filter(e => e.start < end && (e.end > start || (e.end.getTime() === e.start.getTime() && e.start >= start)));
+        }
+
+        function calendarEventRow(e, { compact = false } = {}) {
+            const now = Date.now();
+            const live = !e.allDay && e.start.getTime() <= now && e.end.getTime() > now;
+            const time = e.allDay ? 'Ganztägig' : `${formatEventTime(e.start)}${e.end > e.start ? '–' + formatEventTime(e.end) : ''}`;
+            return `
+                <div class="flex items-start gap-3 ${compact ? 'px-3 py-2' : 'px-4 py-3'} rounded-2xl ${live ? 'bg-violet-500/10' : ''}">
+                    <span class="w-1 self-stretch rounded-full ${e.busy === 'FREE' ? 'bg-slate-300' : 'bg-violet-500'}" aria-hidden="true"></span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-[13px] font-semibold text-slate-900 ${compact ? 'truncate' : 'break-words'}">${escapeHtml(e.title)}</span>
+                        <span class="block text-[11px] text-slate-500 mt-0.5 ${compact ? 'truncate' : ''}">${escapeHtml(time)}${e.location ? ' · ' + escapeHtml(e.location) : ''}</span>
+                    </span>
+                    ${live ? '<span class="text-[10px] font-bold uppercase tracking-wider text-violet-600 shrink-0 mt-0.5">Jetzt</span>' : ''}
+                </div>`;
+        }
+
+        function renderCalendar() {
+            if (state.view !== 'kalender') return;
+            const body = document.getElementById('calBody');
+            const actions = document.getElementById('calActions');
+
+            if (!state.hasCalendar || state.calendar.editing) {
+                actions.innerHTML = state.calendar.editing ? `<button type="button" onclick="state.calendar.editing=false;renderCalendar()" class="btn-glass px-3 py-1.5 rounded-full text-xs font-medium text-slate-700">Abbrechen</button>` : '';
+                body.innerHTML = `
+                    <div class="liquid-column rounded-[24px] p-5 sm:p-7 max-w-2xl">
+                        <div class="w-11 h-11 rounded-2xl bg-violet-500/10 text-violet-500 flex items-center justify-center mb-4"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
+                        <h2 class="text-lg font-bold tracking-tight text-slate-900">Outlook-Kalender verbinden</h2>
+                        <p class="text-sm text-slate-500 mt-1 leading-relaxed">Einmal einrichten, dauert eine Minute. Deine Termine sind dann hier und auf dem Dashboard zu sehen – nur für dich.</p>
+                        <ol class="mt-5 space-y-3 text-sm text-slate-700">
+                            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-slate-900/5 text-xs font-bold flex items-center justify-center shrink-0">1</span><span>Öffne <a href="https://outlook.office.com/calendar/options/calendar/SharedCalendars" target="_blank" rel="noopener" class="font-semibold text-blue-500 hover:underline">Outlook im Browser → Freigegebene Kalender</a>.</span></li>
+                            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-slate-900/5 text-xs font-bold flex items-center justify-center shrink-0">2</span><span>Unter <b>„Kalender veröffentlichen“</b> deinen Kalender und <b>„Kann alle Details anzeigen“</b> wählen, dann <b>„Veröffentlichen“</b>.</span></li>
+                            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-slate-900/5 text-xs font-bold flex items-center justify-center shrink-0">3</span><span>Den <b>ICS</b>-Link kopieren (nicht den HTML-Link) und hier einfügen.</span></li>
+                        </ol>
+                        <form onsubmit="connectCalendar(event)" class="mt-5 flex flex-col sm:flex-row gap-2">
+                            <input id="calUrlInput" type="url" required placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics" aria-label="ICS-Link aus Outlook"
+                                   class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
+                            <button id="calConnectBtn" type="submit" class="btn-apple-primary px-5 py-2.5 rounded-2xl text-sm font-semibold">Verbinden</button>
+                        </form>
+                        <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">Wer den Link kennt, kann deinen Kalender sehen – er wird deshalb nur für dein Konto gespeichert und nie an andere ausgeliefert. Outlook aktualisiert veröffentlichte Kalender mit etwas Verzögerung. Je nach Firmeneinstellung zeigt Outlook nur „Gebucht“ statt Titeln.</p>
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            actions.innerHTML = `
+                <button type="button" onclick="loadCalendar(true)" class="btn-glass w-8 h-8 rounded-full flex items-center justify-center text-slate-600" title="Neu laden"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 ${state.calendar.loading ? 'animate-spin' : ''}"></i></button>
+                <button type="button" onclick="state.calendar.editing=true;renderCalendar()" class="btn-glass px-3 py-1.5 rounded-full text-xs font-medium text-slate-700">Link ändern</button>
+                <button type="button" onclick="disconnectCalendar()" class="btn-glass px-3 py-1.5 rounded-full text-xs font-medium text-rose-500">Trennen</button>`;
+
+            if (state.calendar.error && !state.calendar.events) {
+                body.innerHTML = `<div class="liquid-column rounded-[24px] p-6 text-sm text-rose-500">${escapeHtml(state.calendar.error)}</div>`;
+                lucide.createIcons();
+                return;
+            }
+            if (!state.calendar.events) {
+                body.innerHTML = `<div class="liquid-column rounded-[24px] p-6 text-sm text-slate-500">Lädt Termine…</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            // Agenda: 14 Tage, Termine + eigene Aufgaben-Fristen
+            const myDue = dashTasks().filter(t => isMine(t) && t.status !== 'fertig' && /^\d{4}-\d{2}-\d{2}$/.test(t.deadline || ''));
+            const overdueMine = myDue.filter(t => FOCUS.overdue.test(t));
+            const days = [];
+            const day = new Date(); day.setHours(0, 0, 0, 0);
+            for (let i = 0; i < CAL_DAYS; i++) {
+                const d = new Date(day); d.setDate(d.getDate() + i);
+                const iso = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+                const events = calendarEventsOn(d).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
+                const due = myDue.filter(t => t.deadline === iso).sort(byDeadline);
+                days.push({ d, events, due, today: i === 0 });
+            }
+
+            const dueRow = t => `
+                <button type="button" class="dash-row !py-2" onclick="openTaskAnywhere('${t.id}')">
+                    <span class="w-4 h-4 rounded-md border-2 ${FOCUS.overdue.test(t) ? 'border-rose-400' : 'border-blue-400'} shrink-0" aria-hidden="true"></span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-[13px] font-semibold text-slate-900 truncate">${escapeHtml(t.titel)}</span>
+                        <span class="block text-[11px] ${FOCUS.overdue.test(t) ? 'text-rose-500' : 'text-slate-500'}">Aufgabe fällig${VALID_TIME.test(t.deadlineTime || '') && !FOCUS.overdue.test(t) ? ' um ' + t.deadlineTime + ' Uhr' : ''}${FOCUS.overdue.test(t) ? ' · ' + escapeHtml(taskDateInfo(t, false).label) : ''}</span>
+                    </span>
+                </button>`;
+
+            body.innerHTML = `
+                ${state.calendar.error ? `<div class="mb-3 px-4 py-2.5 rounded-2xl bg-rose-500/10 text-xs text-rose-500">${escapeHtml(state.calendar.error)} – angezeigt wird der letzte Stand.</div>` : ''}
+                ${overdueMine.length ? `<section class="liquid-column rounded-[24px] p-3 mb-4"><h2 class="px-3 pt-1 pb-2 text-xs font-bold uppercase tracking-wider text-rose-500">Überfällig</h2>${overdueMine.sort(byDeadline).map(dueRow).join('')}</section>` : ''}
+                <div class="space-y-4">
+                    ${days.map(({ d, events, due, today }) => `
+                        <section class="liquid-column rounded-[24px] p-3 ${today ? 'ring-1 ring-violet-500/30' : ''}">
+                            <h2 class="flex items-baseline gap-2 px-3 pt-1 pb-2">
+                                <span class="text-sm font-bold ${today ? 'text-violet-600' : 'text-slate-900'}">${escapeHtml(formatEventDay(d))}</span>
+                                ${today || sameDay(d, new Date(Date.now() + 86400000)) ? `<span class="text-xs text-slate-400">${escapeHtml(d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }))}</span>` : ''}
+                            </h2>
+                            ${events.length || due.length
+                                ? events.map(e => calendarEventRow(e)).join('') + due.map(dueRow).join('')
+                                : '<div class="px-4 py-2 text-xs text-slate-400">Keine Termine</div>'}
+                        </section>`).join('')}
+                </div>`;
+            lucide.createIcons();
+        }
+
+        // ---------- ICS lesen (RFC 5545, das was Outlook verwendet) ----------
+        const WINDOWS_ZONES = {
+            'W. Europe Standard Time': 'Europe/Berlin', 'Romance Standard Time': 'Europe/Paris',
+            'Central Europe Standard Time': 'Europe/Budapest', 'Central European Standard Time': 'Europe/Warsaw',
+            'GMT Standard Time': 'Europe/London', 'E. Europe Standard Time': 'Europe/Bucharest',
+            'Turkey Standard Time': 'Europe/Istanbul', 'UTC': 'UTC', 'Coordinated Universal Time': 'UTC'
+        };
+        const tzFormatters = {};
+
+        function ianaZone(tzid) {
+            const id = String(tzid || '').replace(/^"|"$/g, '');
+            if (!id) return 'Europe/Berlin';
+            if (WINDOWS_ZONES[id]) return WINDOWS_ZONES[id];
+            try { new Intl.DateTimeFormat('en', { timeZone: id }); return id; }
+            // shortcut: unbekannte (z. B. „Customized Time Zone“) gelten als Europe/Berlin – passt für ein Büro in NRW.
+            catch (e) { return 'Europe/Berlin'; }
+        }
+
+        function tzOffsetMs(ts, tz) {
+            const f = tzFormatters[tz] || (tzFormatters[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }));
+            const p = Object.fromEntries(f.formatToParts(new Date(ts)).map(x => [x.type, +x.value]));
+            return Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - ts;
+        }
+
+        // Wanduhrzeit in einer Zeitzone → echter Zeitpunkt (auch über Sommer-/Winterzeit hinweg)
+        function zonedTime(p) {
+            if (p.allDay) return new Date(p.y, p.mo - 1, p.d);
+            const wall = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s);
+            if (p.tz === 'UTC') return new Date(wall);
+            let ts = wall;
+            for (let i = 0; i < 3; i++) ts = wall - tzOffsetMs(ts, p.tz);
+            return new Date(ts);
+        }
+
+        function parseIcsDate(value, params) {
+            const m = String(value).trim().match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
+            if (!m) return null;
+            const base = { y: +m[1], mo: +m[2], d: +m[3] };
+            if (!m[4] || params.VALUE === 'DATE') return { ...base, h: 0, mi: 0, s: 0, allDay: true };
+            return { ...base, h: +m[4], mi: +m[5], s: +m[6], allDay: false, tz: m[7] ? 'UTC' : ianaZone(params.TZID) };
+        }
+
+        function unescapeIcs(v) {
+            return v.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1');
+        }
+
+        function parseDuration(v) {
+            const m = String(v).match(/^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
+            if (!m) return 0;
+            const ms = (((+m[2] || 0) * 7 + (+m[3] || 0)) * 86400 + (+m[4] || 0) * 3600 + (+m[5] || 0) * 60 + (+m[6] || 0)) * 1000;
+            return m[1] === '-' ? -ms : ms;
+        }
+
+        function parseIcsRaw(text) {
+            const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+            const events = [];
+            let cur = null, nested = 0;
+            for (const line of lines) {
+                if (line === 'BEGIN:VEVENT') { cur = { exdates: [] }; nested = 0; continue; }
+                if (!cur) continue;
+                if (line === 'END:VEVENT') { if (cur.start) events.push(cur); cur = null; continue; }
+                if (line.startsWith('BEGIN:')) { nested++; continue; }
+                if (line.startsWith('END:')) { nested--; continue; }
+                if (nested > 0) continue; // z. B. VALARM
+                const m = line.match(/^([A-Za-z0-9-]+)((?:;[^:]*?)?):(.*)$/);
+                if (!m) continue;
+                const name = m[1].toUpperCase();
+                const params = {};
+                for (const pm of m[2].matchAll(/;([^=;:]+)=("[^"]*"|[^;:]*)/g)) params[pm[1].toUpperCase()] = pm[2].replace(/^"|"$/g, '');
+                const value = m[3];
+                if (name === 'SUMMARY') cur.title = unescapeIcs(value);
+                else if (name === 'LOCATION') cur.location = unescapeIcs(value);
+                else if (name === 'UID') cur.uid = value;
+                else if (name === 'STATUS') cur.status = value.toUpperCase();
+                else if (name === 'X-MICROSOFT-CDO-BUSYSTATUS') cur.busy = value.toUpperCase();
+                else if (name === 'DTSTART') cur.start = parseIcsDate(value, params);
+                else if (name === 'DTEND') cur.end = parseIcsDate(value, params);
+                else if (name === 'DURATION') cur.duration = parseDuration(value);
+                else if (name === 'RRULE') cur.rrule = Object.fromEntries(value.split(';').map(kv => kv.split('=')).map(([k, v]) => [k.toUpperCase(), v]));
+                else if (name === 'RECURRENCE-ID') cur.recurrenceId = parseIcsDate(value, params);
+                else if (name === 'EXDATE') value.split(',').forEach(v => { const d = parseIcsDate(v, params); if (d) cur.exdates.push(zonedTime(d).getTime()); });
+            }
+            return events;
+        }
+
+        const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+        const dayNum = (y, mo, d) => Math.round(Date.UTC(y, mo - 1, d) / 86400000);
+        const fromDayNum = n => { const d = new Date(n * 86400000); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate() }; };
+        const monthLen = (y, mo) => new Date(Date.UTC(y, mo, 0)).getUTCDate();
+
+        // Tage eines Monats nach BYDAY (z. B. „2TU“, „-1FR“, „MO“) bzw. BYMONTHDAY
+        function monthDays(y, mo, rule, fallbackDay) {
+            const len = monthLen(y, mo);
+            if (rule.BYMONTHDAY) {
+                return rule.BYMONTHDAY.split(',').map(Number).map(n => (n < 0 ? len + n + 1 : n)).filter(n => n >= 1 && n <= len);
+            }
+            if (rule.BYDAY) {
+                const out = [];
+                for (const spec of rule.BYDAY.split(',')) {
+                    const m = spec.match(/^([+-]?\d+)?([A-Z]{2})$/);
+                    if (!m) continue;
+                    const wd = ICS_DAYS.indexOf(m[2]);
+                    const all = [];
+                    for (let d = 1; d <= len; d++) if (new Date(Date.UTC(y, mo - 1, d)).getUTCDay() === wd) all.push(d);
+                    if (!m[1]) out.push(...all);
+                    else { const n = +m[1]; const pick = n > 0 ? all[n - 1] : all[all.length + n]; if (pick) out.push(pick); }
+                }
+                const pos = rule.BYSETPOS ? +rule.BYSETPOS : 0;
+                const sorted = [...new Set(out)].sort((a, b) => a - b);
+                return pos ? [pos > 0 ? sorted[pos - 1] : sorted[sorted.length + pos]].filter(Boolean) : sorted;
+            }
+            return fallbackDay <= len ? [fallbackDay] : [];
+        }
+
+        // Liefert die Starttage (Wanduhr-Datum) einer Wiederholung bis zum Fensterende.
+        function* recurrenceDays(start, rule, untilTs, toTs) {
+            const interval = Math.max(1, +rule.INTERVAL || 1);
+            const startDn = dayNum(start.y, start.mo, start.d);
+            const freq = rule.FREQ;
+            for (let k = 0; k < 5000; k++) {
+                let cands = [];
+                if (freq === 'DAILY') cands = [startDn + k * interval];
+                else if (freq === 'WEEKLY') {
+                    const wdStart = new Date(startDn * 86400000).getUTCDay();
+                    const weekStart = startDn - ((wdStart + 6) % 7) + k * 7 * interval; // Woche ab Montag
+                    const days = rule.BYDAY ? rule.BYDAY.split(',').map(s => ICS_DAYS.indexOf(s.slice(-2))) : [wdStart];
+                    cands = days.filter(w => w >= 0).map(w => weekStart + ((w + 6) % 7));
+                } else if (freq === 'MONTHLY') {
+                    const mIdx = start.y * 12 + (start.mo - 1) + k * interval;
+                    const y = Math.floor(mIdx / 12), mo = mIdx % 12 + 1;
+                    cands = monthDays(y, mo, rule, start.d).map(d => dayNum(y, mo, d));
+                } else if (freq === 'YEARLY') {
+                    const y = start.y + k * interval;
+                    const months = rule.BYMONTH ? rule.BYMONTH.split(',').map(Number) : [start.mo];
+                    for (const mo of months) {
+                        const r = rule.BYDAY || rule.BYMONTHDAY ? rule : {};
+                        cands.push(...monthDays(y, mo, r, start.d).map(d => dayNum(y, mo, d)));
+                    }
+                } else return;
+                cands = [...new Set(cands)].filter(n => n >= startDn).sort((a, b) => a - b);
+                if (!cands.length) continue;
+                for (const n of cands) {
+                    const day = fromDayNum(n);
+                    const ts = zonedTime({ ...start, ...day }).getTime();
+                    if ((untilTs && ts > untilTs) || ts > toTs) return;
+                    yield day;
+                }
+            }
+        }
+
+        function parseIcsEvents(text, from, to) {
+            const raw = parseIcsRaw(text);
+            const fromTs = from.getTime(), toTs = to.getTime();
+            // Einzeln geänderte Termine einer Serie (RECURRENCE-ID) ersetzen das Original
+            const overridden = new Set(raw.filter(e => e.recurrenceId && e.uid).map(e => e.uid + '|' + zonedTime(e.recurrenceId).getTime()));
+            const out = [];
+            const push = (ev, startParts) => {
+                const start = zonedTime(startParts);
+                const dur = ev.end ? zonedTime(ev.end) - zonedTime(ev.start) : (ev.duration || (ev.start.allDay ? 86400000 : 0));
+                const end = new Date(start.getTime() + Math.max(0, dur));
+                if (end.getTime() < fromTs || start.getTime() > toTs) return;
+                out.push({ title: ev.title || '(Ohne Titel)', location: ev.location || '', start, end, allDay: !!ev.start.allDay, busy: ev.busy || '' });
+            };
+            for (const ev of raw) {
+                if (ev.status === 'CANCELLED') continue;
+                if (!ev.rrule || ev.recurrenceId) { push(ev, ev.start); continue; }
+                const count = +ev.rrule.COUNT || Infinity;
+                const until = ev.rrule.UNTIL ? parseIcsDate(ev.rrule.UNTIL, {}) : null;
+                const untilTs = until ? (until.allDay ? zonedTime({ ...until, allDay: false, h: 23, mi: 59, s: 59, tz: ev.start.tz || 'Europe/Berlin' }) : zonedTime(until)).getTime() : 0;
+                let n = 0;
+                for (const day of recurrenceDays(ev.start, ev.rrule, untilTs, toTs)) {
+                    if (++n > count) break;
+                    const parts = { ...ev.start, ...day };
+                    const ts = zonedTime(parts).getTime();
+                    if (ev.exdates.includes(ts) || overridden.has(ev.uid + '|' + ts)) continue;
+                    push(ev, parts);
+                }
+            }
+            return out.sort((a, b) => a.start - b.start);
+        }
+
         function renderAll() {
             renderUserNav();
             renderTeamSelect();
@@ -2572,10 +3315,98 @@
             `).join('') || `<div class="p-6 rounded-2xl glass-subsurface text-center text-xs text-slate-500">${query.trim() ? 'Nichts gefunden.' : 'Noch nichts im Archiv.'}</div>`;
         }
 
+        const STATUS_ORDER = ['neu', 'arbeit', 'pause', 'test', 'fertig'];
+
+        // Schnellfilter oben: was heute Aufmerksamkeit braucht
+        const FOCUS = {
+            overdue: { label: 'überfällig', icon: 'alert-circle', tone: 'rose', test: t => t.status !== 'fertig' && !!taskDateInfo(t, false)?.overdue },
+            today: { label: 'heute fällig', icon: 'calendar-clock', tone: 'blue', test: t => t.status !== 'fertig' && !!taskDateInfo(t, false)?.dueToday },
+            review: { label: 'zur Prüfung', icon: 'eye', tone: 'amber', test: t => t.status === 'test' },
+            urgent: { label: 'hohe Prio', icon: 'flame', tone: 'violet', test: t => t.status !== 'fertig' && t.prio === 'hoch' }
+        };
+        const TONES = {
+            rose: 'bg-rose-500/10 text-rose-600 ring-rose-500/40', blue: 'bg-blue-500/10 text-blue-600 ring-blue-500/40',
+            amber: 'bg-amber-500/15 text-amber-700 ring-amber-500/40', violet: 'bg-violet-500/10 text-violet-600 ring-violet-500/40'
+        };
+
+        function renderFocusChips(teamTasks) {
+            const mine = state.onlyMyTasks && state.user
+                ? teamTasks.filter(t => (t.mitarbeiter || '').toLowerCase() === state.user.name.toLowerCase())
+                : teamTasks;
+            const chips = Object.entries(FOCUS).map(([key, f]) => {
+                const n = mine.filter(f.test).length;
+                const active = state.focusFilter === key;
+                if (!n && !active) return '';
+                return `<button type="button" onclick="toggleFocusFilter('${key}')" aria-pressed="${active}"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${TONES[f.tone]} ${active ? 'ring-2' : 'hover:ring-1'}">
+                            <i data-lucide="${f.icon}" class="w-3.5 h-3.5"></i><span class="tabular-nums">${n}</span> ${f.label}
+                            ${active ? '<i data-lucide="x" class="w-3 h-3 opacity-70"></i>' : ''}
+                        </button>`;
+            }).join('');
+            document.getElementById('focusChips').innerHTML = chips ||
+                '<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>Alles im Plan</span>';
+        }
+
+        function toggleFocusFilter(key) {
+            state.focusFilter = state.focusFilter === key ? null : key;
+            state.shouldAnimateCards = true;
+            // Handy: direkt zur ersten Spalte mit Treffern
+            if (state.focusFilter && window.innerWidth < 768) {
+                const hit = getVisibleTasksForFocus();
+                const first = STATUS_ORDER.find(st => hit.some(t => (t.status || 'neu') === st));
+                if (first) state.mobileCol = first;
+            }
+            renderBoard();
+        }
+
+        function getVisibleTasksForFocus() {
+            return state.tasks.filter(t => (t.teamId || 'team-main') === state.activeTeamId && !isArchived(t) && FOCUS[state.focusFilter].test(t));
+        }
+
+        function renderMobileTabs(cols) {
+            const dots = { neu: 'bg-slate-400', arbeit: 'bg-blue-500', pause: 'bg-violet-500', test: 'bg-amber-500', fertig: 'bg-emerald-500' };
+            document.getElementById('mobileColTabs').innerHTML = STATUS_ORDER.map(st => {
+                const active = st === state.mobileCol;
+                return `<button type="button" role="tab" aria-selected="${active}" onclick="setMobileCol('${st}')"
+                            class="snap-start shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${active ? 'bg-slate-900 text-white midnight-invert' : 'btn-glass text-slate-600'}">
+                            <span class="w-1.5 h-1.5 rounded-full ${dots[st]}"></span>${statusLabel(st)}
+                            <span class="tabular-nums ${active ? 'opacity-70' : 'text-slate-400'}">${cols[st].length}</span>
+                        </button>`;
+            }).join('');
+            document.querySelectorAll('#board > section[data-status]').forEach(sec => {
+                sec.classList.toggle('mobile-hidden', sec.dataset.status !== state.mobileCol);
+            });
+        }
+
+        function setMobileCol(st) {
+            if (!STATUS_ORDER.includes(st) || st === state.mobileCol) return;
+            state.mobileCol = st;
+            state.shouldAnimateCards = true;
+            renderBoard();
+            document.querySelector('#mobileColTabs [aria-selected="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+        }
+
+        // Wischen links/rechts wechselt auf dem Handy die Spalte.
+        (() => {
+            let x0 = null, y0 = 0;
+            document.addEventListener('touchstart', e => {
+                if (!e.target.closest('#board') || window.innerWidth >= 768) { x0 = null; return; }
+                x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+            }, { passive: true });
+            document.addEventListener('touchend', e => {
+                if (x0 === null) return;
+                const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+                x0 = null;
+                if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+                const i = STATUS_ORDER.indexOf(state.mobileCol) + (dx < 0 ? 1 : -1);
+                if (i >= 0 && i < STATUS_ORDER.length) setMobileCol(STATUS_ORDER[i]);
+            }, { passive: true });
+        })();
+
         function getSortedColumnTasks(status) {
             return state.tasks
                 .filter(t => !isArchived(t) && (t.teamId || 'team-main') === state.activeTeamId && (t.status || 'neu') === status)
-                .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+                .sort(bySortKey);
         }
 
         function renderBoard() {
@@ -2587,7 +3418,8 @@
             if (!document.getElementById('archiveDrawer').classList.contains('hidden')) renderArchive();
 
             const filtered = teamTasks.filter(t => {
-                if (state.onlyMyTasks && state.user && !(t.mitarbeiter || '').toLowerCase().includes(state.user.name.toLowerCase())) return false;
+                if (state.onlyMyTasks && state.user && (t.mitarbeiter || '').toLowerCase() !== state.user.name.toLowerCase()) return false;
+                if (state.focusFilter && !FOCUS[state.focusFilter].test(t)) return false;
                 return matchesSearch(t, query);
             });
 
@@ -2597,9 +3429,8 @@
                 cols[st].push(t);
             });
 
-            Object.keys(cols).forEach(st => {
-                cols[st].sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
-            });
+            Object.keys(cols).forEach(st => cols[st].sort(bySortKey));
+            renderMobileTabs(cols);
 
             Object.keys(cols).forEach(st => {
                 const container = document.getElementById('col-' + st);
@@ -2610,13 +3441,14 @@
                 let itemsToShow = cols[st];
                 if (cols[st].length > COLUMN_COLLAPSE_LIMIT) {
                     const hiddenCount = cols[st].length - COLUMN_COLLAPSE_LIMIT;
+                    const hiddenOverdue = cols[st].slice(COLUMN_COLLAPSE_LIMIT).filter(FOCUS.overdue.test).length;
                     const isExpanded = !!state.expandedCols[st];
                     if (!isExpanded) itemsToShow = cols[st].slice(0, COLUMN_COLLAPSE_LIMIT);
                     wrap.classList.remove('hidden');
                     wrap.innerHTML = `
                         <button onclick="toggleColCollapse('${st}')" class="w-full py-2 rounded-xl glass-subsurface hover:bg-white text-xs font-semibold text-slate-600 transition-all flex items-center justify-center gap-1.5 shadow-sm">
                             <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
-                            <span>${isExpanded ? 'Weniger anzeigen' : `+ ${hiddenCount} weitere anzeigen`}</span>
+                            <span>${isExpanded ? 'Weniger anzeigen' : `+ ${hiddenCount} weitere anzeigen`}</span>${!isExpanded && hiddenOverdue ? `<span class="text-rose-500">· ${hiddenOverdue} überfällig</span>` : ''}
                         </button>`;
                 } else {
                     wrap.classList.add('hidden');
@@ -2654,33 +3486,41 @@
 
             state.shouldAnimateCards = false;
 
-            const total = teamTasks.length;
-            const done = teamTasks.filter(t => t.status === 'fertig').length;
-            const pct = total ? Math.round((done / total) * 100) : 0;
-
-            document.getElementById('statTotal').textContent = total;
-            document.getElementById('statActive').textContent = total - done;
-            document.getElementById('statDone').textContent = done;
-            document.getElementById('progressBarFill').style.width = pct + '%';
-            document.getElementById('progressPercent').textContent = pct + '%';
+            renderFocusChips(teamTasks);
+            renderDashboard();
+            renderCalendar();
 
             lucide.createIcons();
         }
 
         function renderCard(t, idx, status) {
-            const prioDot = t.prio === 'hoch' ? 'bg-rose-500' : t.prio === 'niedrig' ? 'bg-emerald-500' : 'bg-amber-400';
+            const isDone = t.status === 'fertig';
             const subs = t.unterpunkte || [];
             const doneSubs = subs.filter(s => s.done).length;
             const commentsCount = (t.comments || []).length;
-            const dateInfo = getSmartDateInfo(t.deadline, t.status === 'fertig');
+            const dateInfo = taskDateInfo(t, isDone);
             const unread = isTaskUnread(t);
-            const initials = (t.mitarbeiter || '?').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+            const assigned = !!t.mitarbeiter;
+            const initials = (t.mitarbeiter || '').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
             const animClass = state.shouldAnimateCards ? 'animate-card' : '';
             const animStyle = state.shouldAnimateCards ? `style="animation-delay: ${Math.min(idx * 30, 180)}ms"` : '';
 
+            const avatar = assigned
+                ? `<div class="w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-xs" style="${getUserAvatarStyle(t.mitarbeiter)}" aria-hidden="true">${escapeHtml(initials)}</div>`
+                : `<div class="w-6 h-6 rounded-full border border-dashed border-slate-400/70 text-slate-400 flex items-center justify-center shrink-0" aria-hidden="true"><i data-lucide="user" class="w-3 h-3"></i></div>`;
+
+            // Erledigt: nur das Wesentliche, ohne Frist und Fortschritt
+            const meta = isDone
+                ? `<span class="flex items-center gap-1 text-slate-400"><i data-lucide="check" class="w-3 h-3"></i>${escapeHtml(formatDateShort(t.updatedAt || t.createdAt))}</span>`
+                : `${commentsCount > 0 ? `<span class="flex items-center gap-0.5 text-slate-400" title="${commentsCount} Notiz(en)"><i data-lucide="message-circle" class="w-3 h-3"></i>${commentsCount}</span>` : ''}
+                   ${dateInfo ? `<span class="flex items-center gap-1 whitespace-nowrap ${dateInfo.badgeClass}" title="${escapeHtml(dateInfo.label)}">${dateInfo.overdue ? '' : '<i data-lucide="calendar" class="w-3 h-3"></i>'}${escapeHtml(dateInfo.short || dateInfo.label)}</span>` : ''}`;
+
             return `
-                <article class="liquid-card ${animClass} rounded-2xl p-4 cursor-pointer space-y-3 relative"
+                <article class="liquid-card ${animClass} rounded-2xl ${isDone ? 'p-3.5 space-y-2.5' : 'p-4 space-y-3'} cursor-pointer relative"
                          ${animStyle}
+                         tabindex="0"
+                         aria-label="${escapeHtml(t.titel)}"
+                         data-task-id="${t.id}"
                          draggable="true"
                          ondragstart="onCardDragStart(event, '${t.id}')"
                          ondragend="onCardDragEnd(event)"
@@ -2688,23 +3528,26 @@
                          ondragleave="onCardDragLeave(event)"
                          ondrop="onCardDrop(event, '${t.id}', '${status}')"
                          oncontextmenu="openCardContextMenu(event, '${t.id}')"
+                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetailDrawer('${t.id}')}"
                          onclick="openDetailDrawer('${t.id}')">
-                    
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5">
-                            ${unread ? '<span class="w-2 h-2 rounded-full bg-[#0A84FF] shadow-[0_0_8px_rgba(10,132,255,0.75)] shrink-0" title="Neu oder aktualisiert"></span>' : ''}
-                            <span class="text-[11px] font-medium text-slate-500 bg-slate-900/[0.04] px-2.5 py-0.5 rounded-full">${escapeHtml(t.kategorie || 'Digital')}</span>
-                        </div>
-                        <span class="w-2 h-2 rounded-full ${prioDot}" title="Priorität: ${escapeHtml(t.prio)}"></span>
+
+                    <button type="button" class="card-more absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-900/5 transition-opacity"
+                            aria-label="Aktionen für ${escapeHtml(t.titel)}" title="Status, Priorität, Zuweisung"
+                            onclick="openCardContextMenu(event, '${t.id}')"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+
+                    <div class="flex items-center gap-1.5 flex-wrap pr-7">
+                        ${unread ? '<span class="w-2 h-2 rounded-full bg-[#0A84FF] shadow-[0_0_8px_rgba(10,132,255,0.75)] shrink-0" title="Neu oder aktualisiert"></span>' : ''}
+                        ${t.prio === 'hoch' && !isDone ? '<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 bg-rose-500/10 px-2 py-0.5 rounded-full"><i data-lucide="flame" class="w-3 h-3"></i>Hoch</span>' : ''}
+                        ${t.kategorie ? `<span class="text-[11px] font-medium text-slate-500 bg-slate-900/[0.04] px-2.5 py-0.5 rounded-full">${escapeHtml(t.kategorie)}</span>` : ''}
                     </div>
 
                     <div>
-                        <h3 class="text-[13.5px] font-semibold text-slate-900 leading-snug line-clamp-2">${escapeHtml(t.titel)}</h3>
-                        ${t.beschreibung ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(t.beschreibung)}</p>` : ''}
+                        <h3 class="text-[13.5px] font-semibold leading-snug line-clamp-2 ${isDone ? 'text-slate-500' : 'text-slate-900'}">${escapeHtml(t.titel)}</h3>
+                        ${t.beschreibung && !isDone ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(t.beschreibung)}</p>` : ''}
                     </div>
 
-                    ${subs.length > 0 ? `
-                        <div class="flex items-center gap-2">
+                    ${subs.length > 0 && !isDone ? `
+                        <div class="flex items-center gap-2" title="${doneSubs} von ${subs.length} Teilschritten erledigt">
                             <div class="flex-1 h-1.5 bg-slate-900/[0.06] rounded-full overflow-hidden">
                                 <div class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: ${(doneSubs / subs.length) * 100}%"></div>
                             </div>
@@ -2712,17 +3555,12 @@
                         </div>
                     ` : ''}
 
-                    <div class="flex items-center justify-between pt-1 border-t border-slate-900/[0.05]">
+                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-900/[0.05]">
                         <div class="flex items-center gap-2 min-w-0">
-                            <div class="w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-xs"
-                                 style="${getUserAvatarStyle(t.mitarbeiter)}"
-                                 title="${escapeHtml(t.mitarbeiter || 'Nicht zugewiesen')}">${escapeHtml(initials)}</div>
-                            <span class="text-[11px] font-medium text-slate-500 truncate max-w-[95px]">${escapeHtml(t.mitarbeiter || 'Offen')}</span>
+                            ${avatar}
+                            <span class="text-[11px] font-medium truncate ${assigned ? 'text-slate-500' : 'text-slate-400 italic'}" title="${escapeHtml(t.mitarbeiter || 'Nicht zugewiesen')}">${escapeHtml(assigned ? t.mitarbeiter.trim().split(/\s+/)[0] : 'Nicht zugewiesen')}</span>
                         </div>
-                        <div class="flex items-center gap-2 text-[11px] font-medium shrink-0">
-                            ${commentsCount > 0 ? `<span class="flex items-center gap-0.5 text-slate-400"><i data-lucide="message-circle" class="w-3 h-3"></i>${commentsCount}</span>` : ''}
-                            ${dateInfo ? `<span class="flex items-center gap-1 ${dateInfo.badgeClass}"><i data-lucide="calendar" class="w-3 h-3"></i>${escapeHtml(dateInfo.label)}</span>` : ''}
-                        </div>
+                        <div class="flex items-center gap-2 text-[11px] font-medium shrink-0">${meta}</div>
                     </div>
                 </article>
             `;
@@ -2748,6 +3586,20 @@
         function formatDateShort(iso) {
             try { return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'short' }); } catch { return iso; }
         }
+        // Ältere Kommentare speichern nur „HH:MM“ – die bleiben, wie sie sind.
+        function formatCommentTime(value, long = false) {
+            const d = new Date(value);
+            if (!value || !/^\d{4}-/.test(value) || isNaN(d)) return value || '';
+            const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+            if (long) return d.toLocaleString('de-DE', { dateStyle: 'full', timeStyle: 'short' });
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const day = new Date(d); day.setHours(0, 0, 0, 0);
+            const diff = Math.round((today - day) / 86400000);
+            if (diff === 0) return `Heute, ${time}`;
+            if (diff === 1) return `Gestern, ${time}`;
+            return `${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', ...(d.getFullYear() !== today.getFullYear() ? { year: 'numeric' } : {}) })}, ${time}`;
+        }
+
         function formatDateTime(iso) {
             try { return new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch { return iso; }
         }
@@ -2810,7 +3662,7 @@
             }
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
             if (e.key.toLowerCase() === 'n' && state.user) { e.preventDefault(); openTaskModal(); }
-            else if (e.key === '/') { e.preventDefault(); document.getElementById('searchInput').focus(); }
+            else if (e.key === '/') { e.preventDefault(); if (state.view !== 'board') setView('board'); document.getElementById('searchInput').focus(); }
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -2826,11 +3678,20 @@
             loadCache();
             renderAll();
             lucide.createIcons();
+            let startView = location.hash.slice(1);
+            if (!VIEWS.includes(startView)) { try { startView = localStorage.getItem('hg_v3_view'); } catch (e) {} }
+            setView(VIEWS.includes(startView) ? startView : 'dashboard');
             if (!state.user) openAuthModal(true);
             fetchAllData(true);
             setInterval(() => {
                 refreshOnNewDay();
+                const todayIso = new Date().toLocaleDateString('sv-SE');
+                if (!state.activeQuickAddCol && state.tasks.some(t => t.deadlineTime && t.deadline === todayIso)) {
+                    state.shouldAnimateCards = false;
+                    renderBoard();
+                }
                 fetchAllData(true);
+                if (state.view !== 'board') loadCalendar();
             }, 60000);
         });
     </script>
