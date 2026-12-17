@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hergarten Zentrale</title>
+    <title>Hergarten Teamboard — Workspace</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -325,21 +325,6 @@
 
         .sub-drop-over { border-top: 2px solid #0071E3 !important; }
 
-        /* Navigation */
-        .view-hide { display: none !important; }
-        .nav-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: #64748b; transition: all 0.2s var(--spring); }
-        .nav-pill:hover { color: #0f172a; }
-        .nav-pill[aria-current="page"] { background: #ffffff; color: #0f172a; box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.12); }
-        body.midnight .nav-pill:hover { color: #f8fafc; }
-        body.midnight .nav-pill[aria-current="page"] { background: rgba(255, 255, 255, 0.14); color: #f8fafc; box-shadow: none; }
-        .bottom-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 16px; font-size: 10.5px; font-weight: 600; color: #64748b; }
-        .bottom-tab[aria-current="page"] { background: rgba(10, 132, 255, 0.12); color: #0a84ff; }
-        body.midnight .bottom-tab { color: #94a3b8; }
-        body.midnight .bottom-tab[aria-current="page"] { background: rgba(10, 132, 255, 0.2); color: #60a5fa; }
-        .dash-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; text-align: left; transition: background-color 0.15s ease; }
-        .dash-row:hover, .dash-row:focus-visible { background: rgba(15, 23, 42, 0.04); outline: none; }
-        body.midnight .dash-row:hover, body.midnight .dash-row:focus-visible { background: rgba(255, 255, 255, 0.06); }
-
         /* Handy: immer nur die gewählte Spalte */
         @media (max-width: 767px) { .liquid-column.mobile-hidden { display: none; } }
         #board::-webkit-scrollbar, #mobileColTabs::-webkit-scrollbar { display: none; }
@@ -365,13 +350,7 @@
         <div class="orb orb-3"></div>
     </div>
 
-    <nav id="bottomNav" class="md:hidden fixed bottom-3 inset-x-3 z-40 liquid-glass rounded-[22px] p-1.5 grid grid-cols-3 gap-1" aria-label="Bereiche">
-        <button type="button" data-view="dashboard" onclick="setView('dashboard')" class="bottom-tab"><i data-lucide="layout-grid" class="w-5 h-5"></i><span>Dashboard</span></button>
-        <button type="button" data-view="board" onclick="setView('board')" class="bottom-tab"><i data-lucide="kanban-square" class="w-5 h-5"></i><span>Teamboard</span></button>
-        <button type="button" data-view="kalender" onclick="setView('kalender')" class="bottom-tab"><i data-lucide="calendar-days" class="w-5 h-5"></i><span>Kalender</span></button>
-    </nav>
-
-    <div id="toastContainer" class="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-[70] flex flex-col gap-2.5 pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[70] flex flex-col gap-2.5 pointer-events-none"></div>
 
     <!-- Right-Click Context Menu -->
     <div id="cardContextMenu" class="fixed z-[65] hidden context-menu rounded-2xl p-1.5 w-56 text-xs select-none"></div>
@@ -392,7 +371,7 @@
                         </span>
                     </button>
                     <div class="hidden sm:block">
-                        <div class="text-[15px] font-semibold tracking-tight text-slate-900 leading-none">Hergarten <span class="font-normal text-slate-500">Zentrale</span></div>
+                        <div class="text-[15px] font-semibold tracking-tight text-slate-900 leading-none">Hergarten</div>
                         <div class="flex items-center gap-1.5 mt-1">
                             <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             <span id="syncLabel" class="text-[11px] font-medium text-slate-500 leading-none">Bereit</span>
@@ -400,15 +379,9 @@
                     </div>
                 </div>
 
-                <nav id="mainNav" class="hidden md:flex items-center gap-0.5 p-1 rounded-full bg-slate-900/5" aria-label="Bereiche">
-                    <button type="button" data-view="dashboard" onclick="setView('dashboard')" class="nav-pill"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>Dashboard</button>
-                    <button type="button" data-view="board" onclick="setView('board')" class="nav-pill"><i data-lucide="kanban-square" class="w-3.5 h-3.5"></i>Teamboard</button>
-                    <button type="button" data-view="kalender" onclick="setView('kalender')" class="nav-pill"><i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>Kalender</button>
-                </nav>
+                <div class="h-6 w-px bg-slate-900/10 hidden sm:block"></div>
 
-                <div class="h-6 w-px bg-slate-900/10 hidden lg:block" data-board-only></div>
-
-                <div class="flex items-center gap-1.5 bg-white/60 border border-white/90 rounded-full pl-3 pr-1.5 py-1 shadow-sm" data-board-only>
+                <div class="flex items-center gap-1.5 bg-white/60 border border-white/90 rounded-full pl-3 pr-1.5 py-1 shadow-sm">
                     <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
                     <select id="teamSelect" onchange="switchTeam(this.value)"
                             class="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer pr-1 max-w-[150px] sm:max-w-[200px] truncate"></select>
@@ -417,14 +390,14 @@
                     </button>
                 </div>
 
-                <button onclick="copyActiveTeamCode()" data-board-only class="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/50 hover:bg-white/90 border border-white/80 text-[11px] font-medium text-slate-500 hover:text-slate-800 transition-all" title="Team-Einladungscode kopieren">
+                <button onclick="copyActiveTeamCode()" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/50 hover:bg-white/90 border border-white/80 text-[11px] font-medium text-slate-500 hover:text-slate-800 transition-all" title="Team-Einladungscode kopieren">
                     <span id="activeTeamCode" class="font-mono font-semibold text-slate-700">HG-MAIN</span>
                     <i data-lucide="copy" class="w-3 h-3"></i>
                 </button>
             </div>
 
             <!-- Center -->
-            <div class="flex items-center gap-2 flex-1 max-w-md order-3 md:order-2 w-full md:w-auto" data-board-only>
+            <div class="flex items-center gap-2 flex-1 max-w-md order-3 md:order-2 w-full md:w-auto">
                 <div class="relative flex-1">
                     <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <input type="text" id="searchInput" oninput="renderBoard()" placeholder="Suchen... (Taste /)"
@@ -440,7 +413,7 @@
             <div class="flex items-center gap-2 order-2 md:order-3">
                 <button onclick="openReportDrawer()" class="btn-glass px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 flex items-center gap-1.5" title="Aktivitäts-Journal öffnen">
                     <i data-lucide="activity" class="w-3.5 h-3.5 text-blue-600"></i>
-                    <span class="hidden 2xl:inline">Journal</span>
+                    <span class="hidden sm:inline">Journal</span>
                 </button>
 
                 <button onclick="fetchAllData(false)" class="btn-glass w-8 h-8 rounded-full flex items-center justify-center text-slate-600" title="Manuell synchronisieren">
@@ -464,70 +437,8 @@
         </div>
     </header>
 
-    <!-- Dashboard -->
-    <main id="view-dashboard" class="app-view hidden relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 pt-8 pb-28 md:pb-16">
-        <div class="mb-6 px-1">
-            <p id="dashDate" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500"></p>
-            <h1 id="dashGreeting" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mt-1"></h1>
-            <p id="dashSummary" class="text-sm text-slate-500 mt-1"></p>
-        </div>
-        <div id="dashStats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5"></div>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-            <!-- Handy: Abschnitte direkt im Raster, Reihenfolge über order-* (Kalender gleich nach Überfällig) -->
-            <div class="contents lg:block lg:col-span-2 lg:space-y-5">
-                <section class="order-1 lg:order-none liquid-column rounded-[24px] p-4 sm:p-5" aria-labelledby="dashAttentionTitle">
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <h2 id="dashAttentionTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4 text-rose-500"></i>Überfällig & heute fällig</h2>
-                    </div>
-                    <div id="dashAttention" class="space-y-1"></div>
-                </section>
-                <section class="order-3 lg:order-none liquid-column rounded-[24px] p-4 sm:p-5" aria-labelledby="dashMineTitle">
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <h2 id="dashMineTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4 text-blue-500"></i>Meine Aufgaben</h2>
-                        <button type="button" onclick="openBoardFiltered('mine')" class="text-xs font-semibold text-blue-500 hover:text-blue-600">Im Teamboard →</button>
-                    </div>
-                    <div id="dashMine" class="space-y-1"></div>
-                </section>
-            </div>
-            <div class="contents lg:block lg:space-y-5">
-                <section class="order-2 lg:order-none liquid-column rounded-[24px] p-4 sm:p-5" aria-labelledby="dashTodayTitle">
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <h2 id="dashTodayTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-violet-500"></i>Heute im Kalender</h2>
-                        <button type="button" onclick="setView('kalender')" class="text-xs font-semibold text-blue-500 hover:text-blue-600">Kalender →</button>
-                    </div>
-                    <div id="dashCalendar"></div>
-                </section>
-                <section class="order-4 lg:order-none liquid-column rounded-[24px] p-4 sm:p-5" aria-labelledby="dashReviewTitle">
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <h2 id="dashReviewTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="eye" class="w-4 h-4 text-amber-500"></i>Zur Prüfung</h2>
-                    </div>
-                    <div id="dashReview" class="space-y-1"></div>
-                </section>
-                <section class="order-5 lg:order-none liquid-column rounded-[24px] p-4 sm:p-5" aria-labelledby="dashActivityTitle">
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <h2 id="dashActivityTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-emerald-500"></i>Letzte Aktivität</h2>
-                        <button type="button" onclick="openReportDrawer()" class="text-xs font-semibold text-blue-500 hover:text-blue-600">Journal →</button>
-                    </div>
-                    <div id="dashActivity" class="space-y-0.5"></div>
-                </section>
-            </div>
-        </div>
-    </main>
-
-    <!-- Kalender -->
-    <main id="view-kalender" class="app-view hidden relative z-10 max-w-[1100px] mx-auto px-4 sm:px-6 pt-8 pb-28 md:pb-16">
-        <div class="flex flex-wrap items-end justify-between gap-3 mb-5 px-1">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Kalender</h1>
-                <p id="calSubtitle" class="text-sm text-slate-500 mt-1">Deine Outlook-Termine und Aufgaben-Fristen</p>
-            </div>
-            <div id="calActions" class="flex items-center gap-2"></div>
-        </div>
-        <div id="calBody"></div>
-    </main>
-
-    <!-- Teamboard -->
-    <main id="view-board" class="app-view hidden relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 pt-8 pb-28 md:pb-16">
+    <!-- Main Workspace -->
+    <main class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 pt-8 pb-16">
         
         <!-- Kopf: Teamname + was heute Aufmerksamkeit braucht (Chips filtern das Board) -->
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-5 px-1">
@@ -736,35 +647,39 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Zuweisen an (Teammitglied)</label>
+                        <label for="taskAssigneeSelect" class="block text-xs font-semibold text-slate-600 mb-1.5">Zuweisen an (Teammitglied)</label>
                         <select id="taskAssigneeSelect" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input"></select>
                     </div>
                     <div>
-                        <label for="taskDeadline" class="block text-xs font-semibold text-slate-600 mb-1.5">Fälligkeit <span class="font-normal text-slate-400">· Uhrzeit optional</span></label>
-                        <div class="flex gap-1.5">
-                            <input type="date" id="taskDeadline" oninput="document.getElementById('taskDeadlineTime').disabled=!this.value" class="min-w-0 flex-1 px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
-                            <input type="time" id="taskDeadlineTime" aria-label="Uhrzeit (optional)" disabled class="w-[108px] shrink-0 px-2.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input disabled:opacity-40">
-                        </div>
+                        <label for="taskPrio" class="block text-xs font-semibold text-slate-600 mb-1.5">Priorität</label>
+                        <select id="taskPrio" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
+                            <option value="niedrig">Niedrig</option>
+                            <option value="mittel" selected>Mittel</option>
+                            <option value="hoch">Hoch</option>
+                        </select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kategorie</label>
+                        <label for="taskDeadline" class="block text-xs font-semibold text-slate-600 mb-1.5">Fälligkeit</label>
+                        <input type="date" id="taskDeadline" oninput="document.getElementById('taskDeadlineTime').disabled=!this.value" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
+                    </div>
+                    <div>
+                        <label for="taskDeadlineTime" class="block text-xs font-semibold text-slate-600 mb-1.5">Uhrzeit <span class="font-normal text-slate-400">(optional)</span></label>
+                        <input type="time" id="taskDeadlineTime" disabled class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input disabled:opacity-40">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="taskCategory" class="block text-xs font-semibold text-slate-600 mb-1.5">Kategorie</label>
                         <select id="taskCategory" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
                             <option value="Digital">Digital & IT</option>
                             <option value="Personal">Personal / HR</option>
                             <option value="Organisation">Organisation</option>
                             <option value="Disposition">Disposition</option>
                             <option value="Vertrieb">Vertrieb</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Priorität</label>
-                        <select id="taskPrio" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
-                            <option value="niedrig">Niedrig</option>
-                            <option value="mittel" selected>Mittel</option>
-                            <option value="hoch">Hoch</option>
                         </select>
                     </div>
                 </div>
@@ -940,9 +855,6 @@
             activeQuickAddCol: null,
             mobileCol: 'neu',
             focusFilter: null,
-            view: 'dashboard',
-            hasCalendar: false,
-            calendar: { events: null, error: null, loadedAt: 0, loading: false, editing: false },
             modalSubtasks: [],
             editingSubIdx: null,
             editingCommentIdx: null,
@@ -1134,7 +1046,7 @@
                 state.lastDataSignature = computeSignature(state.tasks, state.teams, state.users, state.activities);
                 localStorage.setItem('hg_v3_cache', JSON.stringify({
                     tasks: state.tasks, teams: state.teams, users: state.users,
-                    activities: state.activities.slice(0, 100), activeTeamId: state.activeTeamId, hasCalendar: state.hasCalendar
+                    activities: state.activities.slice(0, 100), activeTeamId: state.activeTeamId
                 }));
                 if (state.user) localStorage.setItem('hg_v3_user', JSON.stringify(state.user));
             } catch (e) {}
@@ -1153,7 +1065,6 @@
                     if (p.users) state.users = p.users;
                     if (p.activities) state.activities = p.activities;
                     if (p.activeTeamId) state.activeTeamId = p.activeTeamId;
-                    state.hasCalendar = !!p.hasCalendar;
                     state.lastDataSignature = computeSignature(state.tasks, state.teams, state.users, state.activities);
                 }
                 loadSeenMap();
@@ -1170,8 +1081,6 @@
             state.activeTeamId = 'team-main';
             state.lastDataSignature = '';
             state.saveFailed = false;
-            state.hasCalendar = false;
-            state.calendar = { events: null, error: null, loadedAt: 0, loading: false, editing: false };
             clearTimeout(retryTimer);
             localStorage.removeItem('hg_v3_user');
             localStorage.removeItem('hg_v3_cache');
@@ -1413,11 +1322,6 @@
                     const newTeams = (Array.isArray(data.teams) && data.teams.length) ? data.teams : state.teams;
                     const newActivities = Array.isArray(data.activities) ? data.activities : state.activities;
                     const newUsers = Array.isArray(data.users) ? data.users : state.users;
-                    if (data.me && !!data.me.hasCalendar !== state.hasCalendar) {
-                        state.hasCalendar = !!data.me.hasCalendar;
-                        saveCache();
-                        if (state.hasCalendar) loadCalendar(); else renderCalendar();
-                    }
 
                     const newSig = computeSignature(newTasks, newTeams, newUsers, newActivities);
                     if (newSig !== state.lastDataSignature) {
@@ -2665,570 +2569,6 @@
         // =========================================================================
         // RENDERING
         // =========================================================================
-        // =========================================================================
-        // ZENTRALE: ANSICHTEN (Dashboard · Teamboard · Kalender)
-        // =========================================================================
-        const VIEWS = ['dashboard', 'board', 'kalender'];
-
-        function setView(view) {
-            if (!VIEWS.includes(view)) view = 'dashboard';
-            state.view = view;
-            document.querySelectorAll('.app-view').forEach(el => el.classList.toggle('hidden', el.id !== 'view-' + view));
-            document.querySelectorAll('[data-board-only]').forEach(el => el.classList.toggle('view-hide', view !== 'board'));
-            document.querySelectorAll('[data-view]').forEach(el => {
-                if (el.dataset.view === view) el.setAttribute('aria-current', 'page');
-                else el.removeAttribute('aria-current');
-            });
-            if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
-            try { localStorage.setItem('hg_v3_view', view); } catch (e) {}
-            if (view === 'board') { state.shouldAnimateCards = true; renderBoard(); }
-            if (view === 'dashboard') renderDashboard();
-            if (view === 'kalender') renderCalendar();
-            if (view !== 'board' && state.hasCalendar) loadCalendar();
-            window.scrollTo({ top: 0 });
-            lucide.createIcons();
-        }
-
-        window.addEventListener('hashchange', () => {
-            const v = location.hash.slice(1);
-            if (VIEWS.includes(v) && v !== state.view) setView(v);
-        });
-
-        // Öffnet eine Aufgabe aus Dashboard/Kalender – auch wenn sie in einem anderen Team liegt.
-        function openTaskAnywhere(id) {
-            const t = state.tasks.find(x => x.id === id);
-            if (!t) return;
-            const teamId = t.teamId || 'team-main';
-            if (teamId !== state.activeTeamId && (state.user?.joinedTeams || []).includes(teamId)) {
-                state.activeTeamId = teamId;
-                saveCache();
-                renderTeamSelect();
-            }
-            openDetailDrawer(id);
-        }
-
-        function openBoardFiltered(kind) {
-            state.focusFilter = ['overdue', 'today', 'review'].includes(kind) ? kind : null;
-            if (kind === 'mine' && !state.onlyMyTasks) toggleMyTasksFilter();
-            if (kind !== 'mine' && state.onlyMyTasks) toggleMyTasksFilter();
-            setView('board');
-        }
-
-        // =========================================================================
-        // DASHBOARD
-        // =========================================================================
-        const STATUS_DOT = { neu: 'bg-slate-400', arbeit: 'bg-blue-500', pause: 'bg-violet-500', test: 'bg-amber-500', fertig: 'bg-emerald-500' };
-
-        function isMine(t) {
-            return !!state.user && (t.mitarbeiter || '').toLowerCase() === state.user.name.toLowerCase();
-        }
-
-        // Dashboard zeigt alle eigenen Teams; das Archiv bleibt außen vor.
-        function dashTasks() {
-            const myTeams = state.user?.joinedTeams || ['team-main'];
-            return state.tasks.filter(t => myTeams.includes(t.teamId || 'team-main') && !isArchived(t));
-        }
-
-        function byDeadline(a, b) {
-            const da = (a.deadline || '9999-12-31') + (a.deadlineTime || '99:99'), db = (b.deadline || '9999-12-31') + (b.deadlineTime || '99:99');
-            if (da !== db) return da < db ? -1 : 1;
-            const prio = { hoch: 0, mittel: 1, niedrig: 2 };
-            return (prio[a.prio] ?? 1) - (prio[b.prio] ?? 1) || bySortKey(a, b);
-        }
-
-        function teamName(id) {
-            return state.teams.find(t => t.id === (id || 'team-main'))?.name || '';
-        }
-
-        function dashTaskRow(t, { showAssignee = true } = {}) {
-            const dateInfo = taskDateInfo(t);
-            const multiTeam = (state.user?.joinedTeams || []).length > 1;
-            const meta = [
-                statusLabel(t.status || 'neu'),
-                showAssignee ? (t.mitarbeiter ? t.mitarbeiter.split(/\s+/)[0] : 'Nicht zugewiesen') : '',
-                multiTeam ? teamName(t.teamId) : ''
-            ].filter(Boolean).join(' · ');
-            return `
-                <button type="button" class="dash-row" onclick="openTaskAnywhere('${t.id}')">
-                    <span class="w-2 h-2 rounded-full shrink-0 ${STATUS_DOT[t.status] || STATUS_DOT.neu}" aria-hidden="true"></span>
-                    <span class="min-w-0 flex-1">
-                        <span class="flex items-center gap-1.5">
-                            ${t.prio === 'hoch' ? '<i data-lucide="flame" class="w-3.5 h-3.5 text-rose-500 shrink-0" aria-label="Hohe Priorität"></i>' : ''}
-                            <span class="block text-[13px] font-semibold text-slate-900 truncate">${escapeHtml(t.titel)}</span>
-                        </span>
-                        <span class="block text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(meta)}</span>
-                    </span>
-                    ${dateInfo ? `<span class="text-[11px] font-medium shrink-0 whitespace-nowrap ${dateInfo.badgeClass}">${escapeHtml(dateInfo.short || dateInfo.label)}</span>` : ''}
-                </button>`;
-        }
-
-        function dashEmpty(icon, text) {
-            return `<div class="flex items-center gap-2.5 px-3 py-3 text-xs text-slate-500"><i data-lucide="${icon}" class="w-4 h-4 text-emerald-500"></i>${text}</div>`;
-        }
-
-        function relativeTime(iso) {
-            const diff = (Date.now() - new Date(iso).getTime()) / 60000;
-            if (isNaN(diff)) return '';
-            if (diff < 1) return 'gerade eben';
-            if (diff < 60) return `vor ${Math.round(diff)} Min.`;
-            if (diff < 60 * 24 && new Date(iso).toDateString() === new Date().toDateString()) return `vor ${Math.round(diff / 60)} Std.`;
-            return formatCommentTime(iso);
-        }
-
-        function renderDashboard() {
-            if (state.view !== 'dashboard') return;
-            const now = new Date();
-            const h = now.getHours();
-            const first = state.user?.name?.split(/\s+/)[0] || '';
-            document.getElementById('dashDate').textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-            document.getElementById('dashGreeting').textContent = `${h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'}${first ? ', ' + first : ''}`;
-
-            const tasks = dashTasks();
-            const overdue = tasks.filter(FOCUS.overdue.test).sort(byDeadline);
-            const today = tasks.filter(FOCUS.today.test).sort(byDeadline);
-            const mine = tasks.filter(t => isMine(t) && t.status !== 'fertig').sort(byDeadline);
-            const review = tasks.filter(FOCUS.review.test).sort(bySortKey);
-            const eventsToday = state.hasCalendar ? calendarEventsOn(new Date()) : [];
-
-            const parts = [];
-            if (overdue.length) parts.push(`${overdue.length} ${overdue.length === 1 ? 'Aufgabe ist' : 'Aufgaben sind'} überfällig`);
-            if (today.length) parts.push(`${today.length} heute fällig`);
-            if (state.hasCalendar && state.calendar.events) parts.push(eventsToday.length ? `${eventsToday.length} ${eventsToday.length === 1 ? 'Termin' : 'Termine'} heute` : 'keine Termine heute');
-            document.getElementById('dashSummary').textContent = parts.length ? parts.join(' · ') + '.' : 'Alles im Plan – nichts überfällig, nichts heute fällig.';
-
-            const stat = (key, n, label, icon, tone, action) => `
-                <button type="button" onclick="${action}" class="liquid-column rounded-[20px] p-4 text-left hover:-translate-y-0.5 transition-transform">
-                    <span class="flex items-center justify-between">
-                        <span class="w-8 h-8 rounded-xl flex items-center justify-center ${tone}"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
-                        <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400"></i>
-                    </span>
-                    <span class="block text-2xl font-bold tracking-tight text-slate-900 tabular-nums mt-3">${n}</span>
-                    <span class="block text-xs font-medium text-slate-500">${label}</span>
-                </button>`;
-            document.getElementById('dashStats').innerHTML = [
-                stat('overdue', overdue.length, 'Überfällig', 'alert-circle', 'bg-rose-500/10 text-rose-500', "openBoardFiltered('overdue')"),
-                stat('today', today.length, 'Heute fällig', 'calendar-clock', 'bg-blue-500/10 text-blue-500', "openBoardFiltered('today')"),
-                stat('mine', mine.length, 'Meine offenen', 'user-check', 'bg-violet-500/10 text-violet-500', "openBoardFiltered('mine')"),
-                stat('review', review.length, 'Zur Prüfung', 'eye', 'bg-amber-500/15 text-amber-600', "openBoardFiltered('review')")
-            ].join('');
-
-            const attention = [...overdue, ...today];
-            document.getElementById('dashAttention').innerHTML = attention.length
-                ? attention.slice(0, 8).map(t => dashTaskRow(t)).join('') + (attention.length > 8 ? `<button type="button" onclick="openBoardFiltered('overdue')" class="w-full text-xs font-semibold text-blue-500 py-2">+ ${attention.length - 8} weitere</button>` : '')
-                : dashEmpty('check-circle-2', 'Nichts überfällig und nichts für heute fällig.');
-
-            document.getElementById('dashMine').innerHTML = mine.length
-                ? mine.slice(0, 6).map(t => dashTaskRow(t, { showAssignee: false })).join('') + (mine.length > 6 ? `<button type="button" onclick="openBoardFiltered('mine')" class="w-full text-xs font-semibold text-blue-500 py-2">+ ${mine.length - 6} weitere</button>` : '')
-                : dashEmpty('check-circle-2', 'Dir ist gerade nichts zugewiesen.');
-
-            document.getElementById('dashReview').innerHTML = review.length
-                ? review.slice(0, 5).map(t => dashTaskRow(t)).join('')
-                : dashEmpty('check-circle-2', 'Nichts wartet auf Prüfung.');
-
-            const myTeams = state.user?.joinedTeams || ['team-main'];
-            const acts = state.activities.filter(a => myTeams.includes(a.teamId || 'team-main')).slice(0, 7);
-            document.getElementById('dashActivity').innerHTML = acts.length ? acts.map(a => {
-                const task = state.tasks.find(t => t.titel === a.ziel && (t.teamId || 'team-main') === (a.teamId || 'team-main'));
-                const init = (a.user || '?').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
-                return `
-                    <button type="button" class="dash-row !items-start !py-2" ${task ? `onclick="openTaskAnywhere('${task.id}')"` : 'onclick="openReportDrawer()"'}>
-                        <span class="w-6 h-6 rounded-full text-white text-[9px] font-bold flex items-center justify-center shrink-0 mt-0.5" style="${getUserAvatarStyle(a.user)}" aria-hidden="true">${escapeHtml(init)}</span>
-                        <span class="min-w-0 flex-1 text-xs leading-relaxed">
-                            <span class="font-semibold text-slate-800">${escapeHtml((a.user || '').split(/\s+/)[0])}</span>
-                            <span class="text-slate-500">${escapeHtml(a.aktion)}</span>
-                            ${a.ziel ? `<span class="font-medium text-slate-800">„${escapeHtml(a.ziel)}“</span>` : ''}
-                            <span class="block text-[10px] text-slate-400">${escapeHtml(relativeTime(a.time))}</span>
-                        </span>
-                    </button>`;
-            }).join('') : dashEmpty('activity', 'Noch keine Aktivität.');
-
-            document.getElementById('dashCalendar').innerHTML = renderDashCalendar(eventsToday);
-            lucide.createIcons();
-        }
-
-        function renderDashCalendar(eventsToday) {
-            if (!state.hasCalendar) {
-                return `<button type="button" onclick="setView('kalender')" class="w-full p-4 rounded-2xl glass-subsurface text-left hover:bg-white transition-colors">
-                    <span class="flex items-center gap-2 text-xs font-semibold text-slate-800"><i data-lucide="link" class="w-4 h-4 text-violet-500"></i>Outlook-Kalender verbinden</span>
-                    <span class="block text-[11px] text-slate-500 mt-1 leading-relaxed">Dann siehst du hier deine Termine von heute.</span>
-                </button>`;
-            }
-            if (state.calendar.error) return `<div class="px-3 py-3 text-xs text-rose-500">${escapeHtml(state.calendar.error)}</div>`;
-            if (!state.calendar.events) return `<div class="px-3 py-3 text-xs text-slate-400">Lädt Termine…</div>`;
-            const now = Date.now();
-            const upcoming = eventsToday.filter(e => e.allDay || e.end.getTime() > now);
-            if (!upcoming.length) {
-                const next = state.calendar.events.find(e => e.start.getTime() > now && !e.allDay);
-                return dashEmpty('coffee', eventsToday.length ? 'Für heute sind alle Termine vorbei.' : 'Heute keine Termine.') +
-                    (next ? `<div class="px-3 pb-2 text-[11px] text-slate-500">Nächster: <span class="font-semibold text-slate-700">${escapeHtml(next.title)}</span> · ${escapeHtml(formatEventDay(next.start))}, ${escapeHtml(formatEventTime(next.start))}</div>` : '');
-            }
-            return upcoming.slice(0, 5).map(e => calendarEventRow(e, { compact: true })).join('');
-        }
-
-        // =========================================================================
-        // KALENDER: OUTLOOK „KALENDER VERÖFFENTLICHEN“ (ICS)
-        // =========================================================================
-        const CAL_DAYS = 14;
-
-        async function loadCalendar(force = false) {
-            if (!state.user || !state.hasCalendar || state.calendar.loading) return;
-            if (!force && state.calendar.loadedAt && Date.now() - state.calendar.loadedAt < 5 * 60000) return;
-            state.calendar.loading = true;
-            const token = state.user.token;
-            const data = await sendRequest({ action: 'getCalendar' }, token);
-            state.calendar.loading = false;
-            if (data.status === 'auth') { handleSessionExpired(token); return; }
-            if (data.status === 'offline') {
-                if (!state.calendar.events) state.calendar.error = 'Kalender gerade nicht erreichbar.';
-            } else if (data.status !== 'ok') {
-                state.calendar.error = data.message || 'Kalender konnte nicht geladen werden.';
-            } else {
-                const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - 1);
-                const to = new Date(from); to.setDate(to.getDate() + 90);
-                try {
-                    state.calendar.events = data.ics ? parseIcsEvents(data.ics, from, to) : [];
-                    state.calendar.error = null;
-                } catch (e) {
-                    console.warn('ICS', e);
-                    state.calendar.error = 'Kalender konnte nicht gelesen werden.';
-                }
-                state.calendar.loadedAt = Date.now();
-            }
-            renderDashboard();
-            renderCalendar();
-        }
-
-        async function connectCalendar(e) {
-            e?.preventDefault();
-            const inp = document.getElementById('calUrlInput');
-            const url = inp.value.trim();
-            if (!url) return;
-            const btn = document.getElementById('calConnectBtn');
-            btn.disabled = true; btn.textContent = 'Prüfe…';
-            const res = await apiPost({ action: 'setCalendarUrl', url });
-            btn.disabled = false; btn.textContent = 'Verbinden';
-            if (res.status !== 'ok') {
-                if (res.status === 'offline') showToast('Keine Verbindung – bitte erneut versuchen', 'error');
-                return;
-            }
-            state.hasCalendar = true;
-            state.calendar = { events: null, error: null, loadedAt: 0, loading: false, editing: false };
-            saveCache();
-            showToast('Kalender verbunden', 'success');
-            renderCalendar();
-            loadCalendar(true);
-        }
-
-        async function disconnectCalendar() {
-            if (!confirm('Kalender trennen? Der Link wird gelöscht – du kannst ihn jederzeit neu einfügen.')) return;
-            const res = await apiPost({ action: 'setCalendarUrl', url: '' });
-            if (res.status !== 'ok') return;
-            state.hasCalendar = false;
-            state.calendar = { events: null, error: null, loadedAt: 0, loading: false, editing: false };
-            saveCache();
-            renderCalendar();
-            showToast('Kalender getrennt', 'info');
-        }
-
-        function formatEventTime(d) { return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
-
-        function formatEventDay(d) {
-            const today = new Date(); today.setHours(0, 0, 0, 0);
-            const day = new Date(d); day.setHours(0, 0, 0, 0);
-            const diff = Math.round((day - today) / 86400000);
-            if (diff === 0) return 'Heute';
-            if (diff === 1) return 'Morgen';
-            return d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-        }
-
-        function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
-
-        function calendarEventsOn(day) {
-            const start = new Date(day); start.setHours(0, 0, 0, 0);
-            const end = new Date(start); end.setDate(end.getDate() + 1);
-            return (state.calendar.events || []).filter(e => e.start < end && (e.end > start || (e.end.getTime() === e.start.getTime() && e.start >= start)));
-        }
-
-        function calendarEventRow(e, { compact = false } = {}) {
-            const now = Date.now();
-            const live = !e.allDay && e.start.getTime() <= now && e.end.getTime() > now;
-            const time = e.allDay ? 'Ganztägig' : `${formatEventTime(e.start)}${e.end > e.start ? '–' + formatEventTime(e.end) : ''}`;
-            return `
-                <div class="flex items-start gap-3 ${compact ? 'px-3 py-2' : 'px-4 py-3'} rounded-2xl ${live ? 'bg-violet-500/10' : ''}">
-                    <span class="w-1 self-stretch rounded-full ${e.busy === 'FREE' ? 'bg-slate-300' : 'bg-violet-500'}" aria-hidden="true"></span>
-                    <span class="min-w-0 flex-1">
-                        <span class="block text-[13px] font-semibold text-slate-900 ${compact ? 'truncate' : 'break-words'}">${escapeHtml(e.title)}</span>
-                        <span class="block text-[11px] text-slate-500 mt-0.5 ${compact ? 'truncate' : ''}">${escapeHtml(time)}${e.location ? ' · ' + escapeHtml(e.location) : ''}</span>
-                    </span>
-                    ${live ? '<span class="text-[10px] font-bold uppercase tracking-wider text-violet-600 shrink-0 mt-0.5">Jetzt</span>' : ''}
-                </div>`;
-        }
-
-        function renderCalendar() {
-            if (state.view !== 'kalender') return;
-            const body = document.getElementById('calBody');
-            const actions = document.getElementById('calActions');
-
-            if (!state.hasCalendar || state.calendar.editing) {
-                actions.innerHTML = state.calendar.editing ? `<button type="button" onclick="state.calendar.editing=false;renderCalendar()" class="btn-glass px-3 py-1.5 rounded-full text-xs font-medium text-slate-700">Abbrechen</button>` : '';
-                body.innerHTML = `
-                    <div class="liquid-column rounded-[24px] p-5 sm:p-7 max-w-2xl">
-                        <div class="w-11 h-11 rounded-2xl bg-violet-500/10 text-violet-500 flex items-center justify-center mb-4"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
-                        <h2 class="text-lg font-bold tracking-tight text-slate-900">Outlook-Kalender verbinden</h2>
-                        <p class="text-sm text-slate-500 mt-1 leading-relaxed">Einmal einrichten, dauert eine Minute. Deine Termine sind dann hier und auf dem Dashboard zu sehen – nur für dich.</p>
-                        <ol class="mt-5 space-y-3 text-sm text-slate-700">
-                            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-slate-900/5 text-xs font-bold flex items-center justify-center shrink-0">1</span><span>Öffne <a href="https://outlook.office.com/calendar/options/calendar/SharedCalendars" target="_blank" rel="noopener" class="font-semibold text-blue-500 hover:underline">Outlook im Browser → Freigegebene Kalender</a>.</span></li>
-                            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-slate-900/5 text-xs font-bold flex items-center justify-center shrink-0">2</span><span>Unter <b>„Kalender veröffentlichen“</b> deinen Kalender und <b>„Kann alle Details anzeigen“</b> wählen, dann <b>„Veröffentlichen“</b>.</span></li>
-                            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-slate-900/5 text-xs font-bold flex items-center justify-center shrink-0">3</span><span>Den <b>ICS</b>-Link kopieren (nicht den HTML-Link) und hier einfügen.</span></li>
-                        </ol>
-                        <form onsubmit="connectCalendar(event)" class="mt-5 flex flex-col sm:flex-row gap-2">
-                            <input id="calUrlInput" type="url" required placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics" aria-label="ICS-Link aus Outlook"
-                                   class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl text-sm text-slate-900 liquid-input">
-                            <button id="calConnectBtn" type="submit" class="btn-apple-primary px-5 py-2.5 rounded-2xl text-sm font-semibold">Verbinden</button>
-                        </form>
-                        <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">Wer den Link kennt, kann deinen Kalender sehen – er wird deshalb nur für dein Konto gespeichert und nie an andere ausgeliefert. Outlook aktualisiert veröffentlichte Kalender mit etwas Verzögerung. Je nach Firmeneinstellung zeigt Outlook nur „Gebucht“ statt Titeln.</p>
-                    </div>`;
-                lucide.createIcons();
-                return;
-            }
-
-            actions.innerHTML = `
-                <button type="button" onclick="loadCalendar(true)" class="btn-glass w-8 h-8 rounded-full flex items-center justify-center text-slate-600" title="Neu laden"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 ${state.calendar.loading ? 'animate-spin' : ''}"></i></button>
-                <button type="button" onclick="state.calendar.editing=true;renderCalendar()" class="btn-glass px-3 py-1.5 rounded-full text-xs font-medium text-slate-700">Link ändern</button>
-                <button type="button" onclick="disconnectCalendar()" class="btn-glass px-3 py-1.5 rounded-full text-xs font-medium text-rose-500">Trennen</button>`;
-
-            if (state.calendar.error && !state.calendar.events) {
-                body.innerHTML = `<div class="liquid-column rounded-[24px] p-6 text-sm text-rose-500">${escapeHtml(state.calendar.error)}</div>`;
-                lucide.createIcons();
-                return;
-            }
-            if (!state.calendar.events) {
-                body.innerHTML = `<div class="liquid-column rounded-[24px] p-6 text-sm text-slate-500">Lädt Termine…</div>`;
-                lucide.createIcons();
-                return;
-            }
-
-            // Agenda: 14 Tage, Termine + eigene Aufgaben-Fristen
-            const myDue = dashTasks().filter(t => isMine(t) && t.status !== 'fertig' && /^\d{4}-\d{2}-\d{2}$/.test(t.deadline || ''));
-            const overdueMine = myDue.filter(t => FOCUS.overdue.test(t));
-            const days = [];
-            const day = new Date(); day.setHours(0, 0, 0, 0);
-            for (let i = 0; i < CAL_DAYS; i++) {
-                const d = new Date(day); d.setDate(d.getDate() + i);
-                const iso = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
-                const events = calendarEventsOn(d).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
-                const due = myDue.filter(t => t.deadline === iso).sort(byDeadline);
-                days.push({ d, events, due, today: i === 0 });
-            }
-
-            const dueRow = t => `
-                <button type="button" class="dash-row !py-2" onclick="openTaskAnywhere('${t.id}')">
-                    <span class="w-4 h-4 rounded-md border-2 ${FOCUS.overdue.test(t) ? 'border-rose-400' : 'border-blue-400'} shrink-0" aria-hidden="true"></span>
-                    <span class="min-w-0 flex-1">
-                        <span class="block text-[13px] font-semibold text-slate-900 truncate">${escapeHtml(t.titel)}</span>
-                        <span class="block text-[11px] ${FOCUS.overdue.test(t) ? 'text-rose-500' : 'text-slate-500'}">Aufgabe fällig${VALID_TIME.test(t.deadlineTime || '') && !FOCUS.overdue.test(t) ? ' um ' + t.deadlineTime + ' Uhr' : ''}${FOCUS.overdue.test(t) ? ' · ' + escapeHtml(taskDateInfo(t, false).label) : ''}</span>
-                    </span>
-                </button>`;
-
-            body.innerHTML = `
-                ${state.calendar.error ? `<div class="mb-3 px-4 py-2.5 rounded-2xl bg-rose-500/10 text-xs text-rose-500">${escapeHtml(state.calendar.error)} – angezeigt wird der letzte Stand.</div>` : ''}
-                ${overdueMine.length ? `<section class="liquid-column rounded-[24px] p-3 mb-4"><h2 class="px-3 pt-1 pb-2 text-xs font-bold uppercase tracking-wider text-rose-500">Überfällig</h2>${overdueMine.sort(byDeadline).map(dueRow).join('')}</section>` : ''}
-                <div class="space-y-4">
-                    ${days.map(({ d, events, due, today }) => `
-                        <section class="liquid-column rounded-[24px] p-3 ${today ? 'ring-1 ring-violet-500/30' : ''}">
-                            <h2 class="flex items-baseline gap-2 px-3 pt-1 pb-2">
-                                <span class="text-sm font-bold ${today ? 'text-violet-600' : 'text-slate-900'}">${escapeHtml(formatEventDay(d))}</span>
-                                ${today || sameDay(d, new Date(Date.now() + 86400000)) ? `<span class="text-xs text-slate-400">${escapeHtml(d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }))}</span>` : ''}
-                            </h2>
-                            ${events.length || due.length
-                                ? events.map(e => calendarEventRow(e)).join('') + due.map(dueRow).join('')
-                                : '<div class="px-4 py-2 text-xs text-slate-400">Keine Termine</div>'}
-                        </section>`).join('')}
-                </div>`;
-            lucide.createIcons();
-        }
-
-        // ---------- ICS lesen (RFC 5545, das was Outlook verwendet) ----------
-        const WINDOWS_ZONES = {
-            'W. Europe Standard Time': 'Europe/Berlin', 'Romance Standard Time': 'Europe/Paris',
-            'Central Europe Standard Time': 'Europe/Budapest', 'Central European Standard Time': 'Europe/Warsaw',
-            'GMT Standard Time': 'Europe/London', 'E. Europe Standard Time': 'Europe/Bucharest',
-            'Turkey Standard Time': 'Europe/Istanbul', 'UTC': 'UTC', 'Coordinated Universal Time': 'UTC'
-        };
-        const tzFormatters = {};
-
-        function ianaZone(tzid) {
-            const id = String(tzid || '').replace(/^"|"$/g, '');
-            if (!id) return 'Europe/Berlin';
-            if (WINDOWS_ZONES[id]) return WINDOWS_ZONES[id];
-            try { new Intl.DateTimeFormat('en', { timeZone: id }); return id; }
-            // shortcut: unbekannte (z. B. „Customized Time Zone“) gelten als Europe/Berlin – passt für ein Büro in NRW.
-            catch (e) { return 'Europe/Berlin'; }
-        }
-
-        function tzOffsetMs(ts, tz) {
-            const f = tzFormatters[tz] || (tzFormatters[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }));
-            const p = Object.fromEntries(f.formatToParts(new Date(ts)).map(x => [x.type, +x.value]));
-            return Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - ts;
-        }
-
-        // Wanduhrzeit in einer Zeitzone → echter Zeitpunkt (auch über Sommer-/Winterzeit hinweg)
-        function zonedTime(p) {
-            if (p.allDay) return new Date(p.y, p.mo - 1, p.d);
-            const wall = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s);
-            if (p.tz === 'UTC') return new Date(wall);
-            let ts = wall;
-            for (let i = 0; i < 3; i++) ts = wall - tzOffsetMs(ts, p.tz);
-            return new Date(ts);
-        }
-
-        function parseIcsDate(value, params) {
-            const m = String(value).trim().match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
-            if (!m) return null;
-            const base = { y: +m[1], mo: +m[2], d: +m[3] };
-            if (!m[4] || params.VALUE === 'DATE') return { ...base, h: 0, mi: 0, s: 0, allDay: true };
-            return { ...base, h: +m[4], mi: +m[5], s: +m[6], allDay: false, tz: m[7] ? 'UTC' : ianaZone(params.TZID) };
-        }
-
-        function unescapeIcs(v) {
-            return v.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1');
-        }
-
-        function parseDuration(v) {
-            const m = String(v).match(/^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
-            if (!m) return 0;
-            const ms = (((+m[2] || 0) * 7 + (+m[3] || 0)) * 86400 + (+m[4] || 0) * 3600 + (+m[5] || 0) * 60 + (+m[6] || 0)) * 1000;
-            return m[1] === '-' ? -ms : ms;
-        }
-
-        function parseIcsRaw(text) {
-            const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
-            const events = [];
-            let cur = null, nested = 0;
-            for (const line of lines) {
-                if (line === 'BEGIN:VEVENT') { cur = { exdates: [] }; nested = 0; continue; }
-                if (!cur) continue;
-                if (line === 'END:VEVENT') { if (cur.start) events.push(cur); cur = null; continue; }
-                if (line.startsWith('BEGIN:')) { nested++; continue; }
-                if (line.startsWith('END:')) { nested--; continue; }
-                if (nested > 0) continue; // z. B. VALARM
-                const m = line.match(/^([A-Za-z0-9-]+)((?:;[^:]*?)?):(.*)$/);
-                if (!m) continue;
-                const name = m[1].toUpperCase();
-                const params = {};
-                for (const pm of m[2].matchAll(/;([^=;:]+)=("[^"]*"|[^;:]*)/g)) params[pm[1].toUpperCase()] = pm[2].replace(/^"|"$/g, '');
-                const value = m[3];
-                if (name === 'SUMMARY') cur.title = unescapeIcs(value);
-                else if (name === 'LOCATION') cur.location = unescapeIcs(value);
-                else if (name === 'UID') cur.uid = value;
-                else if (name === 'STATUS') cur.status = value.toUpperCase();
-                else if (name === 'X-MICROSOFT-CDO-BUSYSTATUS') cur.busy = value.toUpperCase();
-                else if (name === 'DTSTART') cur.start = parseIcsDate(value, params);
-                else if (name === 'DTEND') cur.end = parseIcsDate(value, params);
-                else if (name === 'DURATION') cur.duration = parseDuration(value);
-                else if (name === 'RRULE') cur.rrule = Object.fromEntries(value.split(';').map(kv => kv.split('=')).map(([k, v]) => [k.toUpperCase(), v]));
-                else if (name === 'RECURRENCE-ID') cur.recurrenceId = parseIcsDate(value, params);
-                else if (name === 'EXDATE') value.split(',').forEach(v => { const d = parseIcsDate(v, params); if (d) cur.exdates.push(zonedTime(d).getTime()); });
-            }
-            return events;
-        }
-
-        const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-        const dayNum = (y, mo, d) => Math.round(Date.UTC(y, mo - 1, d) / 86400000);
-        const fromDayNum = n => { const d = new Date(n * 86400000); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate() }; };
-        const monthLen = (y, mo) => new Date(Date.UTC(y, mo, 0)).getUTCDate();
-
-        // Tage eines Monats nach BYDAY (z. B. „2TU“, „-1FR“, „MO“) bzw. BYMONTHDAY
-        function monthDays(y, mo, rule, fallbackDay) {
-            const len = monthLen(y, mo);
-            if (rule.BYMONTHDAY) {
-                return rule.BYMONTHDAY.split(',').map(Number).map(n => (n < 0 ? len + n + 1 : n)).filter(n => n >= 1 && n <= len);
-            }
-            if (rule.BYDAY) {
-                const out = [];
-                for (const spec of rule.BYDAY.split(',')) {
-                    const m = spec.match(/^([+-]?\d+)?([A-Z]{2})$/);
-                    if (!m) continue;
-                    const wd = ICS_DAYS.indexOf(m[2]);
-                    const all = [];
-                    for (let d = 1; d <= len; d++) if (new Date(Date.UTC(y, mo - 1, d)).getUTCDay() === wd) all.push(d);
-                    if (!m[1]) out.push(...all);
-                    else { const n = +m[1]; const pick = n > 0 ? all[n - 1] : all[all.length + n]; if (pick) out.push(pick); }
-                }
-                const pos = rule.BYSETPOS ? +rule.BYSETPOS : 0;
-                const sorted = [...new Set(out)].sort((a, b) => a - b);
-                return pos ? [pos > 0 ? sorted[pos - 1] : sorted[sorted.length + pos]].filter(Boolean) : sorted;
-            }
-            return fallbackDay <= len ? [fallbackDay] : [];
-        }
-
-        // Liefert die Starttage (Wanduhr-Datum) einer Wiederholung bis zum Fensterende.
-        function* recurrenceDays(start, rule, untilTs, toTs) {
-            const interval = Math.max(1, +rule.INTERVAL || 1);
-            const startDn = dayNum(start.y, start.mo, start.d);
-            const freq = rule.FREQ;
-            for (let k = 0; k < 5000; k++) {
-                let cands = [];
-                if (freq === 'DAILY') cands = [startDn + k * interval];
-                else if (freq === 'WEEKLY') {
-                    const wdStart = new Date(startDn * 86400000).getUTCDay();
-                    const weekStart = startDn - ((wdStart + 6) % 7) + k * 7 * interval; // Woche ab Montag
-                    const days = rule.BYDAY ? rule.BYDAY.split(',').map(s => ICS_DAYS.indexOf(s.slice(-2))) : [wdStart];
-                    cands = days.filter(w => w >= 0).map(w => weekStart + ((w + 6) % 7));
-                } else if (freq === 'MONTHLY') {
-                    const mIdx = start.y * 12 + (start.mo - 1) + k * interval;
-                    const y = Math.floor(mIdx / 12), mo = mIdx % 12 + 1;
-                    cands = monthDays(y, mo, rule, start.d).map(d => dayNum(y, mo, d));
-                } else if (freq === 'YEARLY') {
-                    const y = start.y + k * interval;
-                    const months = rule.BYMONTH ? rule.BYMONTH.split(',').map(Number) : [start.mo];
-                    for (const mo of months) {
-                        const r = rule.BYDAY || rule.BYMONTHDAY ? rule : {};
-                        cands.push(...monthDays(y, mo, r, start.d).map(d => dayNum(y, mo, d)));
-                    }
-                } else return;
-                cands = [...new Set(cands)].filter(n => n >= startDn).sort((a, b) => a - b);
-                if (!cands.length) continue;
-                for (const n of cands) {
-                    const day = fromDayNum(n);
-                    const ts = zonedTime({ ...start, ...day }).getTime();
-                    if ((untilTs && ts > untilTs) || ts > toTs) return;
-                    yield day;
-                }
-            }
-        }
-
-        function parseIcsEvents(text, from, to) {
-            const raw = parseIcsRaw(text);
-            const fromTs = from.getTime(), toTs = to.getTime();
-            // Einzeln geänderte Termine einer Serie (RECURRENCE-ID) ersetzen das Original
-            const overridden = new Set(raw.filter(e => e.recurrenceId && e.uid).map(e => e.uid + '|' + zonedTime(e.recurrenceId).getTime()));
-            const out = [];
-            const push = (ev, startParts) => {
-                const start = zonedTime(startParts);
-                const dur = ev.end ? zonedTime(ev.end) - zonedTime(ev.start) : (ev.duration || (ev.start.allDay ? 86400000 : 0));
-                const end = new Date(start.getTime() + Math.max(0, dur));
-                if (end.getTime() < fromTs || start.getTime() > toTs) return;
-                out.push({ title: ev.title || '(Ohne Titel)', location: ev.location || '', start, end, allDay: !!ev.start.allDay, busy: ev.busy || '' });
-            };
-            for (const ev of raw) {
-                if (ev.status === 'CANCELLED') continue;
-                if (!ev.rrule || ev.recurrenceId) { push(ev, ev.start); continue; }
-                const count = +ev.rrule.COUNT || Infinity;
-                const until = ev.rrule.UNTIL ? parseIcsDate(ev.rrule.UNTIL, {}) : null;
-                const untilTs = until ? (until.allDay ? zonedTime({ ...until, allDay: false, h: 23, mi: 59, s: 59, tz: ev.start.tz || 'Europe/Berlin' }) : zonedTime(until)).getTime() : 0;
-                let n = 0;
-                for (const day of recurrenceDays(ev.start, ev.rrule, untilTs, toTs)) {
-                    if (++n > count) break;
-                    const parts = { ...ev.start, ...day };
-                    const ts = zonedTime(parts).getTime();
-                    if (ev.exdates.includes(ts) || overridden.has(ev.uid + '|' + ts)) continue;
-                    push(ev, parts);
-                }
-            }
-            return out.sort((a, b) => a.start - b.start);
-        }
-
         function renderAll() {
             renderUserNav();
             renderTeamSelect();
@@ -3487,8 +2827,6 @@
             state.shouldAnimateCards = false;
 
             renderFocusChips(teamTasks);
-            renderDashboard();
-            renderCalendar();
 
             lucide.createIcons();
         }
@@ -3662,7 +3000,7 @@
             }
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
             if (e.key.toLowerCase() === 'n' && state.user) { e.preventDefault(); openTaskModal(); }
-            else if (e.key === '/') { e.preventDefault(); if (state.view !== 'board') setView('board'); document.getElementById('searchInput').focus(); }
+            else if (e.key === '/') { e.preventDefault(); document.getElementById('searchInput').focus(); }
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -3678,9 +3016,6 @@
             loadCache();
             renderAll();
             lucide.createIcons();
-            let startView = location.hash.slice(1);
-            if (!VIEWS.includes(startView)) { try { startView = localStorage.getItem('hg_v3_view'); } catch (e) {} }
-            setView(VIEWS.includes(startView) ? startView : 'dashboard');
             if (!state.user) openAuthModal(true);
             fetchAllData(true);
             setInterval(() => {
@@ -3691,7 +3026,6 @@
                     renderBoard();
                 }
                 fetchAllData(true);
-                if (state.view !== 'board') loadCalendar();
             }, 60000);
         });
     </script>
