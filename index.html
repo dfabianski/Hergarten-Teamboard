@@ -265,6 +265,7 @@
         body.midnight .text-blue-600 { color: #60a5fa !important; }
         body.midnight .text-amber-700 { color: #fbbf24 !important; }
         body.midnight .text-violet-600 { color: #a78bfa !important; }
+        body.midnight .text-slate-600.bg-slate-500\/10 { color: #cbd5e1 !important; }
         body.midnight .text-emerald-600 { color: #34d399 !important; }
         body.midnight .midnight-invert { background: #f1f5f9 !important; color: #0f172a !important; }
 
@@ -624,6 +625,33 @@
     </div>
 
     <!-- ==================== MODAL: CREATE / EDIT TASK ==================== -->
+    <!-- Wiedervorlage -->
+    <div id="snoozeModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-md" onclick="if(event.target===this) closeModal('snoozeModal')">
+        <form onsubmit="submitSnoozeForm(event)" class="liquid-modal animate-modal rounded-[28px] p-6 w-full max-w-sm space-y-4" role="dialog" aria-labelledby="snoozeTitle">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 id="snoozeTitle" class="text-lg font-bold tracking-tight text-slate-900 flex items-center gap-2"><i data-lucide="alarm-clock" class="w-5 h-5 text-slate-500"></i>Wiedervorlage</h2>
+                    <p id="snoozeTaskTitle" class="text-xs text-slate-500 mt-0.5 truncate"></p>
+                </div>
+                <button type="button" onclick="closeModal('snoozeModal')" aria-label="Schließen" class="p-2 rounded-full hover:bg-slate-900/5 text-slate-400 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">Die Karte verschwindet bis dahin vom Board und taucht dann oben in ihrer Spalte wieder auf.</p>
+            <div id="snoozePresets" class="grid grid-cols-2 gap-2"></div>
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Eigener Zeitpunkt</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="date" id="snoozeDate" required aria-label="Datum" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
+                    <input type="time" id="snoozeTime" required aria-label="Uhrzeit" class="w-full px-3.5 py-2.5 rounded-2xl text-xs text-slate-900 liquid-input">
+                </div>
+                <p id="snoozeCurrent" class="text-[11px] text-slate-500 mt-2"></p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" id="snoozeClearBtn" onclick="setSnooze(state.snoozeTaskId, null)" class="hidden px-3 py-2 rounded-2xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10">Aufheben</button>
+                <button type="submit" class="ml-auto btn-apple-primary px-5 py-2 rounded-2xl text-xs font-semibold">Speichern</button>
+            </div>
+        </form>
+    </div>
+
     <div id="taskModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-md">
         <div class="liquid-modal animate-modal rounded-[28px] p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-5">
@@ -742,6 +770,7 @@
                         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Fälligkeit</div>
                         <div id="detailDeadline" class="text-xs font-semibold text-slate-800 pt-0.5"></div>
                     </div>
+                    <div id="detailSnooze" class="col-span-2 p-3 rounded-2xl glass-subsurface flex items-center justify-between gap-3"></div>
                 </div>
 
                 <!-- Description -->
@@ -1454,7 +1483,7 @@
 
         function logoutUser(message = 'Abgemeldet') {
             clearLocalSession();
-            ['taskModal', 'teamModal', 'detailDrawer', 'reportDrawer', 'archiveDrawer'].forEach(closeModal);
+            ['snoozeModal', 'taskModal', 'teamModal', 'detailDrawer', 'reportDrawer', 'archiveDrawer'].forEach(closeModal);
             renderAll();
             openAuthModal(true);
             showToast(message, 'info');
@@ -1848,6 +1877,16 @@
                 </div>
 
                 <div class="my-1.5 border-t border-slate-900/10"></div>
+                <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Wiedervorlage${isSnoozed(t) ? ` · ${escapeHtml(snoozeLabel(snoozeTs(t)))}` : ''}</div>
+                <div class="grid grid-cols-2 gap-1 px-1">
+                    ${snoozePresets().slice(1, 3).map(p => `
+                        <button onclick="snoozeAt('${t.id}', ${p.date.getTime()})" class="py-1.5 rounded-xl text-[11px] font-medium hover:bg-slate-900/5 text-slate-700">${escapeHtml(p.label)}</button>
+                    `).join('')}
+                    <button onclick="openSnoozeModal('${t.id}')" class="py-1.5 rounded-xl text-[11px] font-medium hover:bg-slate-900/5 text-slate-700 flex items-center justify-center gap-1"><i data-lucide="alarm-clock" class="w-3 h-3"></i>Andere Zeit…</button>
+                    ${isSnoozed(t) ? `<button onclick="setSnooze('${t.id}', null)" class="py-1.5 rounded-xl text-[11px] font-medium hover:bg-rose-500/10 text-rose-500">Aufheben</button>` : ''}
+                </div>
+
+                <div class="my-1.5 border-t border-slate-900/10"></div>
                 <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Zuweisen an</div>
                 <div class="max-h-32 overflow-y-auto">
                     <button onclick="ctxChangeAssignee('${t.id}', '')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-blue-500/10 text-slate-500 transition-colors">
@@ -2057,6 +2096,18 @@
             const fullDate = t.deadline && /^\d{4}-\d{2}-\d{2}$/.test(t.deadline)
                 ? new Date(t.deadline + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + (VALID_TIME.test(t.deadlineTime || '') ? `, ${t.deadlineTime} Uhr` : '')
                 : '';
+            const snoozed = isSnoozed(t);
+            document.getElementById('detailSnooze').innerHTML = `
+                <div class="min-w-0">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Wiedervorlage</div>
+                    <div class="text-xs font-semibold ${snoozed ? 'text-slate-800' : 'text-slate-400'} flex items-center gap-1.5">
+                        <i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i>${snoozed ? `Taucht ${escapeHtml(snoozeLabel(snoozeTs(t)))} wieder auf` : 'Keine'}
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    ${snoozed ? `<button type="button" onclick="setSnooze('${t.id}', null)" class="btn-glass px-3 py-1.5 rounded-xl text-[11px] font-semibold text-rose-500">Aufheben</button>` : ''}
+                    <button type="button" onclick="openSnoozeModal('${t.id}')" class="btn-glass px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-700">${snoozed ? 'Ändern' : 'Festlegen'}</button>
+                </div>`;
             document.getElementById('detailDeadline').innerHTML = dateInfo
                 ? `<span class="${dateInfo.badgeClass}">${escapeHtml(dateInfo.label)}</span>${fullDate && fullDate !== dateInfo.label ? `<span class="block text-[11px] font-normal text-slate-500 mt-1">${escapeHtml(fullDate)}</span>` : ''}`
                 : '<span class="text-slate-400">Kein Datum</span>';
@@ -2666,16 +2717,112 @@
 
         const STATUS_ORDER = ['neu', 'arbeit', 'pause', 'test', 'fertig'];
 
-        // Schnellfilter oben: was heute Aufmerksamkeit braucht
+        // =========================================================================
+        // WIEDERVORLAGE: Karte verschwindet bis Datum/Uhrzeit und taucht dann oben wieder auf
+        // =========================================================================
+        function snoozeTs(t) {
+            const ts = Date.parse(t.snoozeUntil || '');
+            return isNaN(ts) ? 0 : ts;
+        }
+        function isSnoozed(t) { return snoozeTs(t) > Date.now(); }
+        // Wieder aufgetaucht: einen Tag lang mit Hinweis
+        function isResurfaced(t) {
+            const ts = snoozeTs(t);
+            return !!ts && ts <= Date.now() && Date.now() - ts < 86400000 && t.status !== 'fertig';
+        }
+
+        function snoozeLabel(ts) {
+            const d = new Date(ts);
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const day = new Date(d); day.setHours(0, 0, 0, 0);
+            const diff = Math.round((day - today) / 86400000);
+            const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+            if (diff === 0) return `Heute ${time}`;
+            if (diff === 1) return `Morgen ${time}`;
+            if (diff > 1 && diff <= 6) return `${d.toLocaleDateString('de-DE', { weekday: 'short' })} ${time}`;
+            return `${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })} ${time}`;
+        }
+
+        function snoozePresets() {
+            const at = (days, h) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d; };
+            const inHour = new Date(Date.now() + 3600000); inHour.setSeconds(0, 0);
+            inHour.setMinutes(Math.ceil(inHour.getMinutes() / 5) * 5);
+            const toMonday = ((8 - new Date().getDay()) % 7) || 7;
+            return [
+                { label: 'In 1 Stunde', date: inHour },
+                { label: 'Morgen 08:00', date: at(1, 8) },
+                { label: 'Morgen 13:00', date: at(1, 13) },
+                { label: 'Montag 08:00', date: at(toMonday, 8) }
+            ];
+        }
+
+        async function setSnooze(id, date) {
+            closeContextMenu();
+            closeModal('snoozeModal');
+            const t = state.tasks.find(x => x.id === id);
+            if (!t) return;
+            touchTaskLocally(t);
+            if (date) {
+                t.snoozeUntil = date.toISOString();
+                t.sortOrder = date.getTime(); // beim Wiederauftauchen oben in der Spalte
+            } else {
+                t.snoozeUntil = '';
+            }
+            const label = date ? snoozeLabel(date.getTime()) : '';
+            const log = logActivityLocal(date ? `hat auf Wiedervorlage gesetzt (${label})` : 'hat Wiedervorlage aufgehoben', t.titel);
+            state.shouldAnimateCards = false;
+            saveCache();
+            renderBoard();
+            if (state.detailTaskId === id) renderDetailDrawer();
+            showToast(date ? `Wiedervorlage: ${label}` : 'Wiedervorlage aufgehoben', 'success');
+            await saveChange({ action: 'updateTask', task: t, log });
+        }
+
+        function snoozeAt(id, ts) { setSnooze(id, new Date(ts)); }
+
+        function openSnoozeModal(id) {
+            closeContextMenu();
+            const t = state.tasks.find(x => x.id === id);
+            if (!t) return;
+            state.snoozeTaskId = id;
+            const current = isSnoozed(t) ? new Date(snoozeTs(t)) : null;
+            const def = current || snoozePresets()[1].date;
+            document.getElementById('snoozeTaskTitle').textContent = t.titel;
+            document.getElementById('snoozePresets').innerHTML = snoozePresets().map(p => `
+                <button type="button" onclick="snoozeAt('${t.id}', ${p.date.getTime()})" class="btn-glass px-3 py-2.5 rounded-2xl text-left">
+                    <span class="block text-xs font-semibold text-slate-800">${escapeHtml(p.label)}</span>
+                    <span class="block text-[11px] text-slate-500">${escapeHtml(p.date.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' }))}</span>
+                </button>`).join('');
+            document.getElementById('snoozeDate').value = def.toLocaleDateString('sv-SE');
+            document.getElementById('snoozeTime').value = def.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('snoozeClearBtn').classList.toggle('hidden', !current);
+            document.getElementById('snoozeCurrent').textContent = current ? `Aktuell: ${snoozeLabel(current.getTime())}` : '';
+            document.getElementById('snoozeModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function submitSnoozeForm(e) {
+            e.preventDefault();
+            const d = document.getElementById('snoozeDate').value;
+            const tm = document.getElementById('snoozeTime').value || '08:00';
+            const date = new Date(`${d}T${tm}:00`);
+            if (!d || isNaN(date)) return;
+            if (date.getTime() <= Date.now()) { showToast('Bitte einen Zeitpunkt in der Zukunft wählen', 'error'); return; }
+            setSnooze(state.snoozeTaskId, date);
+        }
+
+        // Schnellfilter oben: was heute Aufmerksamkeit braucht (Karten auf Wiedervorlage zählen nicht mit)
         const FOCUS = {
-            overdue: { label: 'überfällig', icon: 'alert-circle', tone: 'rose', test: t => t.status !== 'fertig' && !!taskDateInfo(t, false)?.overdue },
-            today: { label: 'heute fällig', icon: 'calendar-clock', tone: 'blue', test: t => t.status !== 'fertig' && !!taskDateInfo(t, false)?.dueToday },
-            review: { label: 'zur Prüfung', icon: 'eye', tone: 'amber', test: t => t.status === 'test' },
-            urgent: { label: 'hohe Prio', icon: 'flame', tone: 'violet', test: t => t.status !== 'fertig' && t.prio === 'hoch' }
+            overdue: { label: 'überfällig', icon: 'alert-circle', tone: 'rose', test: t => !isSnoozed(t) && t.status !== 'fertig' && !!taskDateInfo(t, false)?.overdue },
+            today: { label: 'heute fällig', icon: 'calendar-clock', tone: 'blue', test: t => !isSnoozed(t) && t.status !== 'fertig' && !!taskDateInfo(t, false)?.dueToday },
+            review: { label: 'zur Prüfung', icon: 'eye', tone: 'amber', test: t => !isSnoozed(t) && t.status === 'test' },
+            urgent: { label: 'hohe Prio', icon: 'flame', tone: 'violet', test: t => !isSnoozed(t) && t.status !== 'fertig' && t.prio === 'hoch' },
+            snoozed: { label: 'auf Wiedervorlage', icon: 'alarm-clock', tone: 'slate', test: t => isSnoozed(t) }
         };
         const TONES = {
             rose: 'bg-rose-500/10 text-rose-600 ring-rose-500/40', blue: 'bg-blue-500/10 text-blue-600 ring-blue-500/40',
-            amber: 'bg-amber-500/15 text-amber-700 ring-amber-500/40', violet: 'bg-violet-500/10 text-violet-600 ring-violet-500/40'
+            amber: 'bg-amber-500/15 text-amber-700 ring-amber-500/40', violet: 'bg-violet-500/10 text-violet-600 ring-violet-500/40',
+            slate: 'bg-slate-500/10 text-slate-600 ring-slate-500/40'
         };
 
         function renderFocusChips(teamTasks) {
@@ -2768,6 +2915,7 @@
 
             const filtered = teamTasks.filter(t => {
                 if (state.onlyMyTasks && state.user && (t.mitarbeiter || '').toLowerCase() !== state.user.name.toLowerCase()) return false;
+                if (isSnoozed(t) && state.focusFilter !== 'snoozed') return false;
                 if (state.focusFilter && !FOCUS[state.focusFilter].test(t)) return false;
                 return matchesSearch(t, query);
             });
@@ -2884,6 +3032,8 @@
 
                     <div class="flex items-center gap-1.5 flex-wrap pr-7">
                         ${unread ? '<span class="w-2 h-2 rounded-full bg-[#0A84FF] shadow-[0_0_8px_rgba(10,132,255,0.75)] shrink-0" title="Neu oder aktualisiert"></span>' : ''}
+                        ${isSnoozed(t) ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-500/10 px-2 py-0.5 rounded-full" title="Auf Wiedervorlage"><i data-lucide="alarm-clock" class="w-3 h-3"></i>${escapeHtml(snoozeLabel(snoozeTs(t)))}</span>` : ''}
+                        ${isResurfaced(t) ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-500/15 px-2 py-0.5 rounded-full" title="Wiedervorlage seit ${escapeHtml(snoozeLabel(snoozeTs(t)))}"><i data-lucide="bell-ring" class="w-3 h-3"></i>Wiedervorlage</span>` : ''}
                         ${t.prio === 'hoch' && !isDone ? '<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 bg-rose-500/10 px-2 py-0.5 rounded-full"><i data-lucide="flame" class="w-3 h-3"></i>Hoch</span>' : ''}
                         ${t.kategorie ? `<span class="text-[11px] font-medium text-slate-500 bg-slate-900/[0.04] px-2.5 py-0.5 rounded-full">${escapeHtml(t.kategorie)}</span>` : ''}
                     </div>
@@ -3004,7 +3154,7 @@
             if (e.key === 'Escape') {
                 closeContextMenu();
                 if (state.activeQuickAddCol) { cancelQuickAdd(); return; }
-                ['taskModal', 'teamModal', 'detailDrawer', 'reportDrawer', 'archiveDrawer'].forEach(closeModal);
+                ['snoozeModal', 'taskModal', 'teamModal', 'detailDrawer', 'reportDrawer', 'archiveDrawer'].forEach(closeModal);
                 if (state.user) closeModal('authModal');
             }
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -3015,6 +3165,7 @@
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) return;
             refreshOnNewDay();
+            if (!state.activeQuickAddCol) { state.shouldAnimateCards = false; renderBoard(); } // Wiedervorlagen, die im Hintergrund fällig wurden
             if (state.user) fetchAllData(true);
         });
 
@@ -3030,7 +3181,8 @@
             setInterval(() => {
                 refreshOnNewDay();
                 const todayIso = new Date().toLocaleDateString('sv-SE');
-                if (!state.activeQuickAddCol && state.tasks.some(t => t.deadlineTime && t.deadline === todayIso)) {
+                const justResurfaced = t => { const ts = snoozeTs(t); return ts && ts <= Date.now() && Date.now() - ts < 120000; };
+                if (!state.activeQuickAddCol && state.tasks.some(t => (t.deadlineTime && t.deadline === todayIso) || justResurfaced(t))) {
                     state.shouldAnimateCards = false;
                     renderBoard();
                 }
