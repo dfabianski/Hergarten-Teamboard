@@ -95,10 +95,43 @@
             transition: transform 0.28s var(--spring), box-shadow 0.28s var(--spring), background-color 0.2s ease, border-color 0.2s ease;
         }
 
-        .liquid-card:hover {
-            transform: translateY(-2px);
-            background: rgba(255, 255, 255, 0.96);
-            box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
+        @media (hover: hover) and (pointer: fine) {
+            .liquid-card:hover {
+                transform: translateY(-2px);
+                background: rgba(255, 255, 255, 0.96);
+                box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
+            }
+        }
+        /* Gibt beim Drücken leicht nach */
+        .liquid-card:active:not(:has(button:active)) { transform: scale(0.985); transition-duration: 0.12s; }
+
+        /* Einmalige Wiedervorlage ist wieder da: feiner warmer Rand */
+        .liquid-card.card-back-again { border-color: rgba(245, 158, 11, 0.45); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12), 0 4px 16px -4px rgba(15, 23, 42, 0.05); }
+
+        /* Erledigt-Moment: Haken poppt auf, Karte leuchtet kurz grün */
+        .liquid-card.just-done { animation: doneGlow 0.9s var(--spring); }
+        @keyframes doneGlow {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            100% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+        }
+        .done-burst { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2; }
+        .done-burst span {
+            width: 44px; height: 44px; border-radius: 9999px; background: #10b981; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.6);
+            animation: donePop 0.9s var(--spring) forwards;
+        }
+        @keyframes donePop {
+            0% { opacity: 0; transform: scale(0.6); }
+            22% { opacity: 1; transform: scale(1); }
+            70% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.92); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .liquid-card.just-done { animation: none; }
+            .done-burst span { animation-name: doneFade; }
+            @keyframes doneFade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+            .liquid-card:active:not(:has(button:active)) { transform: none; }
         }
 
         .liquid-card.dragging { opacity: 0.4; transform: scale(0.97); }
@@ -210,6 +243,8 @@
             box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.11);
         }
 
+        body.midnight .liquid-card.card-back-again { border-color: rgba(251, 191, 36, 0.4); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1); }
+        body.midnight .text-amber-600 { color: #fbbf24 !important; }
         body.midnight .liquid-card:hover {
             background: rgba(36, 45, 66, 0.88);
             border-color: rgba(255, 255, 255, 0.18);
@@ -1097,7 +1132,7 @@
                 return { label: days === 1 ? '1 Tag überfällig' : `${days} Tage überfällig`, short: `${days} T. überfällig`, badgeClass: 'bg-rose-500/10 text-rose-500 px-2 py-0.5 rounded-full font-semibold', overdue: true };
             }
             if (diffDays === 0) return { label: 'Heute' + at, dueToday: true, badgeClass: 'bg-blue-500/15 text-blue-500 px-2 py-0.5 rounded-full font-semibold' };
-            if (diffDays === 1) return { label: 'Morgen' + at, badgeClass: 'bg-indigo-500/10 text-indigo-500 px-2 py-0.5 rounded-full font-semibold' };
+            if (diffDays === 1) return { label: 'Morgen' + at, badgeClass: 'text-slate-500' };
             if (diffDays <= 6) {
                 const weekday = target.toLocaleDateString('de-DE', { weekday: 'long' });
                 return { label: weekday + at, short: time ? weekday.slice(0, 2) + '.' + at : '', badgeClass: 'text-slate-500' };
@@ -1995,6 +2030,13 @@
             await commitStatusChange(t, newStatus);
         }
 
+        // Zeichnet das Board; eine frisch erledigte Karte bekommt einmal den Haken-Moment.
+        function renderJustDone(id) {
+            state.justDoneId = id;
+            renderBoard();
+            state.justDoneId = null; // spätere Neuzeichnungen spielen ihn nicht noch einmal ab
+        }
+
         // Status ändern (Menü, Detailansicht, Spalte). Wiederholende Aufgaben kommen beim Erledigen zurück.
         async function commitStatusChange(t, newStatus) {
             const prev = t.status;
@@ -2005,7 +2047,7 @@
             const log = rec ? recurLog(t, rec) : logActivityLocal(`hat nach "${statusLabel(newStatus)}" verschoben`, t.titel);
             state.shouldAnimateCards = false;
             saveCache();
-            renderBoard();
+            renderJustDone(newStatus === 'fertig' && !rec ? t.id : null);
             if (state.detailTaskId === t.id) renderDetailDrawer();
             await saveChange({ action: 'updateTask', task: t, log });
             if (rec) await finishRecur(t, rec);
@@ -2105,7 +2147,7 @@
                 : statusChanged ? logActivityLocal(`hat nach "${statusLabel(targetStatus)}" verschoben`, draggedTask.titel) : null;
             state.shouldAnimateCards = false;
             saveCache();
-            renderBoard();
+            renderJustDone(statusChanged && targetStatus === 'fertig' && !rec ? draggedTask.id : null);
             await saveChange({ action: 'updateTask', task: draggedTask, log });
             if (rec) await finishRecur(draggedTask, rec);
         }
@@ -3243,14 +3285,32 @@
                 ? `<div class="w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-xs" style="${getUserAvatarStyle(t.mitarbeiter)}" aria-hidden="true">${escapeHtml(initials)}</div>`
                 : `<div class="w-6 h-6 rounded-full border border-dashed border-slate-400/70 text-slate-400 flex items-center justify-center shrink-0" aria-hidden="true"><i data-lucide="user" class="w-3 h-3"></i></div>`;
 
+            const repeating = isRepeating(t);
+            // Einmalige Wiedervorlage ist wieder da (bei Wiederholungen ist das der Normalfall → kein Hinweis)
+            const backAgain = isResurfaced(t) && !repeating && !isDone;
+
+            // Kopfzeile: leiser Text statt Etiketten – Farbe nur für das, was Aufmerksamkeit braucht
+            const eyebrow = [
+                backAgain ? `<span class="inline-flex items-center gap-1 font-semibold text-amber-600" title="Wiedervorlage seit ${escapeHtml(snoozeLabel(snoozeTs(t)))}"><i data-lucide="bell-ring" class="w-3 h-3"></i>Wieder da</span>` : '',
+                isSnoozed(t) ? `<span class="inline-flex items-center gap-1 font-semibold text-slate-500" title="Auf Wiedervorlage"><i data-lucide="alarm-clock" class="w-3 h-3"></i>${escapeHtml(snoozeLabel(snoozeTs(t)))}</span>` : '',
+                t.prio === 'hoch' && !isDone ? '<span class="inline-flex items-center gap-1 font-semibold text-rose-500"><i data-lucide="flame" class="w-3 h-3"></i>Hoch</span>' : '',
+                t.kategorie ? `<span class="truncate">${escapeHtml(t.kategorie)}</span>` : ''
+            ].filter(Boolean).join('<span class="text-slate-300" aria-hidden="true">·</span>');
+
+            // Frist; bei Wiederholungen zeigt das ↻ statt des Kalenders, dass sie wiederkommt
+            const repeatTitle = repeating ? `Wiederholt sich: ${repeatLabel(t)}` : '';
+            const dateChip = dateInfo
+                ? `<span class="flex items-center gap-1 whitespace-nowrap ${dateInfo.badgeClass}" title="${escapeHtml([dateInfo.label, repeatTitle].filter(Boolean).join(' · '))}">${repeating ? '<i data-lucide="repeat" class="w-3 h-3"></i>' : dateInfo.overdue ? '' : '<i data-lucide="calendar" class="w-3 h-3"></i>'}${escapeHtml(dateInfo.short || dateInfo.label)}</span>`
+                : repeating ? `<span class="flex items-center gap-1 whitespace-nowrap text-slate-400" title="${escapeHtml(repeatTitle)}"><i data-lucide="repeat" class="w-3 h-3"></i>${escapeHtml(REPEAT_LABELS[t.repeat])}</span>` : '';
+
             // Erledigt: nur das Wesentliche, ohne Frist und Fortschritt
             const meta = isDone
                 ? `<span class="flex items-center gap-1 text-slate-400"><i data-lucide="check" class="w-3 h-3"></i>${escapeHtml(formatDateShort(t.updatedAt || t.createdAt))}</span>`
-                : `${commentsCount > 0 ? `<span class="flex items-center gap-0.5 text-slate-400" title="${commentsCount} Notiz(en)"><i data-lucide="message-circle" class="w-3 h-3"></i>${commentsCount}</span>` : ''}
-                   ${dateInfo ? `<span class="flex items-center gap-1 whitespace-nowrap ${dateInfo.badgeClass}" title="${escapeHtml(dateInfo.label)}">${dateInfo.overdue ? '' : '<i data-lucide="calendar" class="w-3 h-3"></i>'}${escapeHtml(dateInfo.short || dateInfo.label)}</span>` : ''}`;
+                : `${commentsCount > 0 ? `<span class="flex items-center gap-0.5 text-slate-400" title="${commentsCount} Notiz(en)"><i data-lucide="message-circle" class="w-3 h-3"></i>${commentsCount}</span>` : ''}${dateChip}`;
+            const justDone = state.justDoneId === t.id;
 
             return `
-                <article class="liquid-card ${animClass} rounded-2xl ${isDone ? 'p-3.5 space-y-2.5' : 'p-4 space-y-3'} cursor-pointer relative"
+                <article class="liquid-card ${animClass} ${backAgain ? 'card-back-again' : ''} ${justDone ? 'just-done' : ''} rounded-2xl ${isDone ? 'p-3.5 space-y-2' : 'p-4 space-y-2.5'} cursor-pointer relative"
                          ${animStyle}
                          tabindex="0"
                          aria-label="${escapeHtml(t.titel)}"
@@ -3269,30 +3329,29 @@
                             aria-label="Aktionen für ${escapeHtml(t.titel)}" title="Status, Priorität, Zuweisung"
                             onclick="openCardContextMenu(event, '${t.id}')"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
 
-                    <div class="flex items-center gap-1.5 flex-wrap pr-7">
-                        ${unread ? '<span class="w-2 h-2 rounded-full bg-[#0A84FF] shadow-[0_0_8px_rgba(10,132,255,0.75)] shrink-0" title="Neu oder aktualisiert"></span>' : ''}
-                        ${isSnoozed(t) ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-500/10 px-2 py-0.5 rounded-full" title="Auf Wiedervorlage"><i data-lucide="alarm-clock" class="w-3 h-3"></i>${escapeHtml(snoozeLabel(snoozeTs(t)))}</span>` : ''}
-                        ${isRepeating(t) ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 bg-blue-500/10 px-2 py-0.5 rounded-full" title="Wiederholt sich: ${escapeHtml(repeatLabel(t))}"><i data-lucide="repeat" class="w-3 h-3"></i>${escapeHtml(REPEAT_LABELS[t.repeat])}</span>` : ''}
-                        ${isResurfaced(t) ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-500/15 px-2 py-0.5 rounded-full" title="Wiedervorlage seit ${escapeHtml(snoozeLabel(snoozeTs(t)))}"><i data-lucide="bell-ring" class="w-3 h-3"></i>Wiedervorlage</span>` : ''}
-                        ${t.prio === 'hoch' && !isDone ? '<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 bg-rose-500/10 px-2 py-0.5 rounded-full"><i data-lucide="flame" class="w-3 h-3"></i>Hoch</span>' : ''}
-                        ${t.kategorie ? `<span class="text-[11px] font-medium text-slate-500 bg-slate-900/[0.04] px-2.5 py-0.5 rounded-full">${escapeHtml(t.kategorie)}</span>` : ''}
-                    </div>
+                    ${justDone ? '<div class="done-burst" aria-hidden="true"><span><i data-lucide="check" class="w-6 h-6"></i></span></div>' : ''}
 
-                    <div>
-                        <h3 class="text-[13.5px] font-semibold leading-snug line-clamp-2 ${isDone ? 'text-slate-500' : 'text-slate-900'}">${escapeHtml(t.titel)}</h3>
+                    ${unread || eyebrow ? `
+                    <div class="flex items-center gap-1.5 pr-7 min-w-0 text-[11px] font-medium text-slate-400">
+                        ${unread ? '<span class="w-1.5 h-1.5 rounded-full bg-[#0A84FF] shadow-[0_0_6px_rgba(10,132,255,0.7)] shrink-0" title="Neu oder aktualisiert"></span>' : ''}
+                        ${eyebrow}
+                    </div>` : ''}
+
+                    <div class="${unread || eyebrow ? '' : 'pr-7'}">
+                        <h3 class="text-[14px] font-semibold leading-snug tracking-[-0.005em] line-clamp-2 ${isDone ? 'text-slate-500' : 'text-slate-900'}">${escapeHtml(t.titel)}</h3>
                         ${t.beschreibung && !isDone ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(t.beschreibung)}</p>` : ''}
                     </div>
 
                     ${subs.length > 0 && !isDone ? `
                         <div class="flex items-center gap-2" title="${doneSubs} von ${subs.length} Teilschritten erledigt">
-                            <div class="flex-1 h-1.5 bg-slate-900/[0.06] rounded-full overflow-hidden">
+                            <div class="flex-1 h-1 bg-slate-900/[0.06] rounded-full overflow-hidden">
                                 <div class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: ${(doneSubs / subs.length) * 100}%"></div>
                             </div>
                             <span class="text-[10px] font-semibold text-slate-400 tabular-nums">${doneSubs}/${subs.length}</span>
                         </div>
                     ` : ''}
 
-                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-900/[0.05]">
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
                         <div class="flex items-center gap-2 min-w-0">
                             ${avatar}
                             <span class="text-[11px] font-medium truncate ${assigned ? 'text-slate-500' : 'text-slate-400 italic'}" title="${escapeHtml(t.mitarbeiter || 'Nicht zugewiesen')}">${escapeHtml(assigned ? t.mitarbeiter.trim().split(/\s+/)[0] : 'Nicht zugewiesen')}</span>
